@@ -1,0 +1,3 @@
+kode_prodi,kode_kurikulum,kode_mk,nama_mk,nama_mk_en,sks_total,sks_tatap_muka,sks_praktikum,sks_praktik_lapangan,semester_paket,jenis,metode_penilaian,kode_mk_prasyarat,jenis_prasyarat,nilai_minimal_prasyarat
+61201,K2024,EKO101,Pengantar Ekonomi Islam,Introduction to Islamic Economics,3,3,0,0,1,wajib,huruf,,,
+61201,K2024,EKO201,Ekonomi Makro Islam,Islamic Macroeconomics,3,3,0,0,3,wajib,huruf,EKO101,lulus,C
