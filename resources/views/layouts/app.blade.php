@@ -9,105 +9,90 @@
 
     $akademik = [];
     if ($user->can('krs.isi')) {
-        $akademik[] = ['label' => 'KRS', 'href' => '#'];
-        $akademik[] = ['label' => 'Jadwal Kuliah', 'href' => '#'];
-        $akademik[] = ['label' => 'Kartu Hasil Studi', 'href' => '#'];
-        $akademik[] = ['label' => 'Transkrip', 'href' => '#'];
+        $akademik[] = ['label' => 'KRS', 'icon' => 'KR', 'href' => '#'];
+        $akademik[] = ['label' => 'Jadwal Kuliah', 'icon' => 'JD', 'href' => '#'];
+        $akademik[] = ['label' => 'Kartu Hasil Studi', 'icon' => 'KH', 'href' => '#'];
+        $akademik[] = ['label' => 'Transkrip', 'icon' => 'TR', 'href' => '#'];
     }
     if ($akademik) {
-        $menuSections[] = ['title' => 'AKADEMIK', 'items' => $akademik];
+        $menuSections[] = ['title' => 'Akademik', 'items' => $akademik];
     }
 
     $pengajaran = [];
     if ($user->can('nilai.input')) {
-        $pengajaran[] = ['label' => 'Kelas Saya', 'href' => '#'];
-        $pengajaran[] = ['label' => 'Input Nilai', 'href' => '#'];
+        $pengajaran[] = ['label' => 'Kelas Saya', 'icon' => 'KL', 'href' => '#'];
+        $pengajaran[] = ['label' => 'Input Nilai', 'icon' => 'NL', 'href' => '#'];
     }
     if ($user->can('krs.setujui')) {
-        $pengajaran[] = ['label' => 'Perwalian', 'href' => '#'];
+        $pengajaran[] = ['label' => 'Perwalian', 'icon' => 'PW', 'href' => '#'];
     }
     if ($pengajaran) {
-        $menuSections[] = ['title' => 'PENGAJARAN', 'items' => $pengajaran];
+        $menuSections[] = ['title' => 'Pengajaran', 'items' => $pengajaran];
     }
 
     $pengelolaan = [];
     if ($user->can('master.kelola')) {
-        $pengelolaan[] = ['label' => 'Master Data', 'href' => '#'];
+        $pengelolaan[] = ['label' => 'Master Data', 'icon' => 'MD', 'href' => '#'];
     }
     if ($user->can('kurikulum.kelola')) {
-        $pengelolaan[] = ['label' => 'Kurikulum', 'href' => '#'];
+        $pengelolaan[] = ['label' => 'Kurikulum', 'icon' => 'KU', 'href' => '#'];
     }
     if ($user->can('mahasiswa.kelola')) {
-        $pengelolaan[] = ['label' => 'Mahasiswa', 'href' => '#'];
+        $pengelolaan[] = ['label' => 'Mahasiswa', 'icon' => 'MH', 'href' => '#'];
     }
     if ($user->can('kelas.kelola')) {
-        $pengelolaan[] = ['label' => 'Kelas & Jadwal', 'href' => '#'];
+        $pengelolaan[] = ['label' => 'Kelas & Jadwal', 'icon' => 'KJ', 'href' => '#'];
     }
     if ($user->can('krs.kelola')) {
-        $pengelolaan[] = ['label' => 'Kelola KRS', 'href' => '#'];
+        $pengelolaan[] = ['label' => 'Kelola KRS', 'icon' => 'KK', 'href' => '#'];
     }
     if ($pengelolaan) {
-        $menuSections[] = ['title' => 'PENGELOLAAN', 'items' => $pengelolaan];
+        $menuSections[] = ['title' => 'Pengelolaan', 'items' => $pengelolaan];
     }
 
     $sistem = [];
     if ($user->can('user.kelola')) {
-        $sistem[] = ['label' => 'Pengguna', 'href' => '#'];
+        $sistem[] = ['label' => 'Pengguna', 'icon' => 'PG', 'href' => '#'];
     }
     if ($user->can('pengaturan.kelola')) {
-        $sistem[] = ['label' => 'Pengaturan', 'href' => '#'];
+        $sistem[] = ['label' => 'Pengaturan', 'icon' => 'PN', 'href' => '#'];
     }
     if ($user->can('audit.lihat')) {
-        $sistem[] = ['label' => 'Log Audit', 'href' => '#'];
+        $sistem[] = ['label' => 'Log Audit', 'icon' => 'LA', 'href' => '#'];
     }
     if ($sistem) {
-        $menuSections[] = ['title' => 'SISTEM', 'items' => $sistem];
+        $menuSections[] = ['title' => 'Sistem', 'items' => $sistem];
     }
-
-    $roleLabels = [
-        'admin' => 'Administrator',
-        'baak' => 'BAAK',
-        'kaprodi' => 'Ketua Program Studi',
-        'dosen' => 'Dosen',
-        'dosen_pa' => 'Dosen Pembimbing Akademik',
-        'mahasiswa' => 'Mahasiswa',
-        'keuangan' => 'Bagian Keuangan',
-        'operator_pddikti' => 'Operator PDDIKTI',
-        'pimpinan' => 'Pimpinan',
-    ];
-    $roleLabel = collect($user->getRoleNames())
-        ->map(fn ($r) => $roleLabels[$r] ?? ucfirst($r))
-        ->implode(' · ') ?: 'Pengguna';
 @endphp
 
 @section('body')
-<div style="min-height: 100vh; display: grid; grid-template-columns: 264px 1fr; background: #f2ede4; animation: siakadFade .4s ease;">
+<div style="min-height: 100vh; display: grid; grid-template-columns: 260px 1fr; background: #eef1f7; animation: v3Fade .5s ease;">
     {{-- SIDEBAR --}}
-    <aside style="background: linear-gradient(180deg, #1e3a8a 0%, #172c66 100%); color: #fff; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;">
-        <div style="padding: 22px 22px 18px; display: flex; align-items: center; gap: 11px; border-bottom: 1px solid rgba(255,255,255,.12);">
-            <div style="background: #fff; border-radius: 10px; padding: 5px; display: grid; place-items: center;">
-                <img src="{{ asset('images/logo-tazkia.jpg') }}" alt="Tazkia" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover;">
+    <aside style="background: linear-gradient(180deg, #1e3a8a 0%, #17265c 100%); color: #fff; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;">
+        <div style="padding: 22px 20px 18px; display: flex; align-items: center; gap: 11px;">
+            <div style="background: #fff; border-radius: 11px; padding: 5px; display: grid; place-items: center;">
+                <img src="{{ asset('images/logo-tazkia.jpg') }}" alt="Tazkia" style="width: 32px; height: 32px; border-radius: 7px; object-fit: cover;">
             </div>
             <div style="line-height: 1.2;">
-                <div style="font-weight: 700; font-size: 14px; letter-spacing: .3px;">SIAKAD</div>
-                <div style="font-size: 11.5px; color: rgba(255,255,255,.7);">Universitas Tazkia</div>
+                <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14.5px;">SIAKAD</div>
+                <div style="font-size: 11px; color: rgba(255,255,255,.65);">Universitas Tazkia</div>
             </div>
         </div>
-        <nav style="flex: 1; overflow-y: auto; padding: 16px 12px;">
-            <div style="margin-bottom: 18px;">
-                <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: rgba(255,255,255,.45); padding: 0 12px 8px;">UTAMA</div>
+        <nav style="flex: 1; overflow-y: auto; padding: 8px 12px 16px;">
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,.42); padding: 0 12px 8px;">Utama</div>
                 <a href="{{ route('dashboard') }}" class="side-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <span class="dot"></span>
-                    Dashboard
+                    <span class="icon">DB</span>
+                    <span style="flex: 1;">Dashboard</span>
                 </a>
             </div>
             @foreach ($menuSections as $section)
-                <div style="margin-bottom: 18px;">
-                    <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: rgba(255,255,255,.45); padding: 0 12px 8px;">{{ $section['title'] }}</div>
+                <div style="margin-bottom: 16px;">
+                    <div style="font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,.42); padding: 0 12px 8px;">{{ $section['title'] }}</div>
                     @foreach ($section['items'] as $item)
                         <a href="{{ $item['href'] }}" class="side-link">
-                            <span class="dot"></span>
-                            {{ $item['label'] }}
+                            <span class="icon">{{ $item['icon'] }}</span>
+                            <span style="flex: 1;">{{ $item['label'] }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -116,32 +101,34 @@
         <div style="padding: 14px; border-top: 1px solid rgba(255,255,255,.12);">
             <form method="post" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="logout-btn">
-                    <span style="width: 15px; height: 15px; border: 2px solid currentColor; border-radius: 4px; border-right-color: transparent; display: inline-block;"></span>
-                    Keluar
-                </button>
+                <button type="submit" class="logout-btn">Keluar</button>
             </form>
         </div>
     </aside>
 
     {{-- MAIN --}}
     <div style="display: flex; flex-direction: column; min-width: 0;">
-        <header style="position: sticky; top: 0; z-index: 5; background: rgba(250,247,241,.92); backdrop-filter: blur(8px); border-bottom: 1px solid #e7e0d6; padding: 0 28px; height: 68px; display: flex; align-items: center; gap: 20px;">
-            <div style="min-width: 0;">
-                <div style="font-size: 12px; color: #8a8274;">{{ $roleLabel }}</div>
-                <div style="font-family: 'Lora', serif; font-weight: 600; font-size: 19px; color: #1a1712; line-height: 1.1;">@yield('page-title', 'Dashboard')</div>
+        <header style="position: sticky; top: 0; z-index: 5; background: rgba(238,241,247,.85); backdrop-filter: blur(10px); padding: 16px 30px; display: flex; align-items: center; gap: 18px;">
+            {{-- search (placeholder — fungsi pencarian menyusul) --}}
+            <div style="position: relative; flex: 0 1 300px;">
+                <input placeholder="Cari menu, mata kuliah, mahasiswa…" style="width: 100%; padding: 11px 15px 11px 40px; font-size: 13.5px; border: 1px solid #dde1ea; border-radius: 12px; background: #fff; color: #131722;">
+                <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; border: 2px solid #9aa2b4; border-radius: 50%;"></span>
             </div>
             <div style="flex: 1;"></div>
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <div style="width: 40px; height: 40px; border-radius: 50%; background: #1e3a8a; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 15px;">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</div>
-                <div style="line-height: 1.2;">
-                    <div style="font-size: 13.5px; font-weight: 600; color: #2a251d;">{{ $user->name }}</div>
-                    <div style="font-size: 11.5px; color: #8a8274;">{{ $user->username ?? $user->email }}</div>
+            <button style="width: 42px; height: 42px; border-radius: 12px; border: 1px solid #dde1ea; background: #fff; cursor: pointer; display: grid; place-items: center; position: relative;" title="Notifikasi">
+                <span style="width: 15px; height: 15px; border: 2px solid #6b7280; border-radius: 50% 50% 6px 6px;"></span>
+                <span style="position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: #e07b1f; border: 1.5px solid #fff;"></span>
+            </button>
+            <div style="display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #dde1ea; padding: 5px 12px 5px 6px; border-radius: 999px;">
+                <div style="width: 34px; height: 34px; border-radius: 50%; background: #1e3a8a; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13.5px;">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</div>
+                <div style="line-height: 1.15;">
+                    <div style="font-size: 13px; font-weight: 600;">{{ $user->name }}</div>
+                    <div style="font-size: 11px; color: #8b93a5;">{{ $user->username ?? $user->email }}</div>
                 </div>
             </div>
         </header>
 
-        <main style="flex: 1; padding: 28px; overflow-y: auto;">
+        <main style="flex: 1; padding: 8px 30px 34px; overflow-y: auto;">
             @yield('content')
         </main>
     </div>
