@@ -29,4 +29,9 @@ class Kurikulum extends Model
     {
         return $this->hasMany(MataKuliah::class);
     }
+
+    public function mahasiswa(): HasMany
+    {
+        return $this->hasMany(Mahasiswa::class);
+    }
 }

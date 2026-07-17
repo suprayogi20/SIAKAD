@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Akademik\ImporMahasiswaController;
+use App\Http\Controllers\Akademik\KurikulumController;
+use App\Http\Controllers\Akademik\MahasiswaController;
+use App\Http\Controllers\Akademik\MataKuliahController;
 use App\Http\Controllers\Master\DosenController;
 use App\Http\Controllers\Master\FakultasController;
 use App\Http\Controllers\Master\GedungController;
@@ -40,5 +44,34 @@ Route::middleware('auth')->group(function () {
         Route::resource('dosen', DosenController::class)
             ->only(['index', 'store', 'update', 'destroy'])
             ->parameters(['dosen' => 'dosen']);
+    });
+
+    // Kurikulum & mata kuliah — kaprodi dan admin
+    Route::middleware('permission:kurikulum.kelola')->prefix('akademik')->name('akademik.')->group(function () {
+        Route::resource('kurikulum', KurikulumController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['kurikulum' => 'kurikulum']);
+        Route::resource('mata-kuliah', MataKuliahController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+        Route::post('mata-kuliah/{mata_kuliah}/prasyarat', [MataKuliahController::class, 'tambahPrasyarat'])
+            ->name('mata-kuliah.prasyarat.tambah');
+        Route::delete('mata-kuliah/{mata_kuliah}/prasyarat/{prasyarat}', [MataKuliahController::class, 'hapusPrasyarat'])
+            ->name('mata-kuliah.prasyarat.hapus');
+    });
+
+    // Mahasiswa — BAAK dan admin
+    Route::prefix('akademik')->name('akademik.')->group(function () {
+        Route::middleware('permission:mahasiswa.impor')->group(function () {
+            Route::get('mahasiswa/impor', [ImporMahasiswaController::class, 'index'])->name('mahasiswa.impor');
+            Route::get('mahasiswa/impor/template', [ImporMahasiswaController::class, 'template'])->name('mahasiswa.impor.template');
+            Route::post('mahasiswa/impor', [ImporMahasiswaController::class, 'store'])->name('mahasiswa.impor.store');
+        });
+        Route::patch('mahasiswa/{mahasiswa}/status', [MahasiswaController::class, 'ubahStatus'])
+            ->middleware('permission:mahasiswa.ubah-status')
+            ->name('mahasiswa.status');
+        Route::resource('mahasiswa', MahasiswaController::class)
+            ->only(['index', 'store', 'update'])
+            ->parameters(['mahasiswa' => 'mahasiswa'])
+            ->middleware('permission:mahasiswa.kelola');
     });
 });
