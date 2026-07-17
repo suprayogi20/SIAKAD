@@ -29,7 +29,7 @@ class AuthTest extends TestCase
             'password' => 'rahasia123',
         ]);
 
-        $response->assertRedirect('/');
+        $response->assertRedirect('/dashboard');
         $this->assertAuthenticated();
     }
 
@@ -42,7 +42,7 @@ class AuthTest extends TestCase
             'password' => 'rahasia123',
         ]);
 
-        $response->assertRedirect('/');
+        $response->assertRedirect('/dashboard');
         $this->assertAuthenticated();
     }
 
