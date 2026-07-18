@@ -35,6 +35,8 @@ class RolePermissionSeeder extends Seeder
             'nilai.input', 'nilai.lihat-semua', 'nilai.kunci', 'nilai.setujui-perubahan',
             // Keuangan
             'keuangan.lihat', 'keuangan.kelola',
+            // Pelaporan PDDIKTI
+            'feeder.sinkron',
             // Laporan & sistem
             'laporan.akademik',
             'user.kelola',
@@ -85,7 +87,7 @@ class RolePermissionSeeder extends Seeder
                 'kelas.lihat',
                 'nilai.lihat-semua',
                 'laporan.akademik',
-                // permission feeder.sinkron menyusul di Fase 2
+                'feeder.sinkron',
             ],
             'pimpinan' => [
                 'master.lihat',

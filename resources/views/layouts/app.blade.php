@@ -77,6 +77,12 @@
         ]];
     }
 
+    if ($user->can('feeder.sinkron')) {
+        $menu[] = ['PDDIKTI', [
+            ['Sinkronisasi Feeder', 'unggah', 'feeder.index', 'feeder.*'],
+        ]];
+    }
+
     $sistem = [];
     if ($user->can('user.kelola')) {
         $sistem[] = ['Pengguna', 'orang', 'pengguna.index', 'pengguna.*'];

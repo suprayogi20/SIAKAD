@@ -24,6 +24,7 @@ use App\Http\Controllers\Master\PeriodeController;
 use App\Http\Controllers\Master\ProgramStudiController;
 use App\Http\Controllers\Master\RuangController;
 use App\Http\Controllers\Sistem\AuditController;
+use App\Http\Controllers\Sistem\FeederController;
 use App\Http\Controllers\Sistem\PenggunaController;
 use Illuminate\Support\Facades\Route;
 
@@ -78,6 +79,12 @@ Route::middleware('auth')->group(function () {
     });
     Route::middleware('permission:audit.lihat')
         ->get('audit', [AuditController::class, 'index'])->name('audit.index');
+
+    // Sinkronisasi PDDIKTI Neo Feeder — operator PDDIKTI/admin
+    Route::middleware('permission:feeder.sinkron')->prefix('feeder')->name('feeder.')->group(function () {
+        Route::get('/', [FeederController::class, 'index'])->name('index');
+        Route::post('sinkron', [FeederController::class, 'sinkron'])->name('sinkron');
+    });
 
     // Input nilai — dosen pengampu
     Route::middleware('permission:nilai.input')->prefix('nilai-kelas')->name('nilai.')->group(function () {

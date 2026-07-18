@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Web service Neo Feeder PDDIKTI — driver 'mock' (simulasi) / 'http'
+    'feeder' => [
+        'driver' => env('FEEDER_DRIVER', 'mock'),
+        'url' => env('FEEDER_URL'),
+        'username' => env('FEEDER_USERNAME'),
+        'password' => env('FEEDER_PASSWORD'),
+    ],
+
 ];
