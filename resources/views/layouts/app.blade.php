@@ -93,7 +93,7 @@
             <span style="width: 36px; height: 36px; border-radius: 8px; background: #1A4F8A; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; position: relative; overflow: hidden;">T<span style="position: absolute; inset: 0; background: linear-gradient(135deg, transparent 45%, rgba(244,121,32,.55) 46%, rgba(244,121,32,.55) 54%, transparent 55%);"></span></span>
             <span style="line-height: 1.1;"><span style="display: block; font-weight: 700; font-size: 14px; color: #0E1F33;">SIAKAD</span><span style="display: block; font-size: 11px; color: #5B6B7E;">{{ $peranUtama }}</span></span>
         </a>
-        <nav style="flex: 1; overflow-y: auto;">
+        <nav id="sidebar-nav" style="flex: 1; overflow-y: auto;">
             @foreach ($menu as [$judul, $items])
                 <div class="nav-label">{{ $judul }}</div>
                 @foreach ($items as [$label, $namaIkon, $rute, $polaAktif])
@@ -144,3 +144,26 @@
 
 <x-modal-hapus />
 @endsection
+
+@push('scripts')
+<script>
+// Jaga posisi scroll sidebar antar halaman: kembalikan posisi tersimpan,
+// atau gulir ke menu aktif bila belum ada posisi tersimpan.
+(function () {
+    const nav = document.getElementById('sidebar-nav');
+    if (!nav) return;
+
+    const tersimpan = sessionStorage.getItem('sidebar-scroll');
+    if (tersimpan !== null) {
+        nav.scrollTop = parseInt(tersimpan, 10);
+    } else {
+        nav.querySelector('.nav-item.active')?.scrollIntoView({ block: 'center' });
+    }
+
+    // Simpan posisi saat pengguna mengeklik menu / meninggalkan halaman
+    window.addEventListener('pagehide', function () {
+        sessionStorage.setItem('sidebar-scroll', String(nav.scrollTop));
+    });
+})();
+</script>
+@endpush
