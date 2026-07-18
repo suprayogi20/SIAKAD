@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Akademik\ImporMahasiswaController;
+use App\Http\Controllers\Akademik\KelasDosenController;
+use App\Http\Controllers\Akademik\KelasJadwalController;
+use App\Http\Controllers\Akademik\KelasKuliahController;
 use App\Http\Controllers\Akademik\KurikulumController;
 use App\Http\Controllers\Akademik\MahasiswaController;
 use App\Http\Controllers\Akademik\MataKuliahController;
@@ -57,6 +60,18 @@ Route::middleware('auth')->group(function () {
             ->name('mata-kuliah.prasyarat.tambah');
         Route::delete('mata-kuliah/{mata_kuliah}/prasyarat/{prasyarat}', [MataKuliahController::class, 'hapusPrasyarat'])
             ->name('mata-kuliah.prasyarat.hapus');
+    });
+
+    // Penawaran kelas, plotting dosen, jadwal — kaprodi/BAAK
+    Route::middleware('permission:kelas.kelola')->prefix('akademik')->name('akademik.')->group(function () {
+        Route::resource('kelas', KelasKuliahController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['kelas' => 'kelas']);
+        Route::post('kelas/{kelas}/dosen', [KelasDosenController::class, 'store'])->name('kelas.dosen.tambah');
+        Route::delete('kelas/{kelas}/dosen/{pengampu}', [KelasDosenController::class, 'destroy'])->name('kelas.dosen.hapus');
+        Route::post('kelas/{kelas}/jadwal', [KelasJadwalController::class, 'store'])->name('kelas.jadwal.tambah');
+        Route::delete('kelas/{kelas}/jadwal/{jadwal}', [KelasJadwalController::class, 'destroy'])->name('kelas.jadwal.hapus');
+        Route::get('beban-dosen', [KelasDosenController::class, 'rekap'])->name('beban-dosen');
     });
 
     // Mahasiswa — BAAK dan admin
