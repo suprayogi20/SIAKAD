@@ -3,89 +3,98 @@
 @section('title', 'Masuk')
 
 @section('body')
-<div style="min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; animation: v3Fade .5s ease;">
+<div style="min-height: 100vh; display: grid; grid-template-columns: 1.02fr .98fr; animation: v4fade .5s ease;">
     {{-- form side --}}
-    <div style="display: flex; align-items: center; justify-content: center; padding: 40px; background: #f7f9fc;">
+    <div style="display: flex; align-items: center; justify-content: center; padding: 44px;">
         <div style="width: 100%; max-width: 396px;">
-            <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 42px;">
-                <img src="{{ asset('images/logo-tazkia.jpg') }}" alt="Universitas Tazkia" style="width: 44px; height: 44px; border-radius: 12px; object-fit: cover;">
-                <div style="line-height: 1.2;">
-                    <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: #1e3a8a; letter-spacing: .2px;">SIAKAD</div>
-                    <div style="font-size: 12px; color: #7a8296;">Universitas Tazkia</div>
-                </div>
+            <span style="display: inline-flex; align-items: center; gap: 11px; margin-bottom: 44px;">
+                <span style="width: 38px; height: 38px; border-radius: 8px; background: #1A4F8A; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; position: relative; overflow: hidden;">T<span style="position: absolute; inset: 0; background: linear-gradient(135deg, transparent 45%, rgba(244,121,32,.55) 46%, rgba(244,121,32,.55) 54%, transparent 55%);"></span></span>
+                <span style="line-height: 1.1;"><span style="display: block; font-weight: 700; font-size: 15px; letter-spacing: -.01em;">SIAKAD</span><span style="display: block; font-size: 12px; color: #5B6B7E;">Universitas Tazkia</span></span>
+            </span>
+            <div style="display: inline-flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #F47920; margin-bottom: 14px;">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: #F47920; animation: v4pulse 2s ease-out infinite;"></span> Portal Sivitas Akademika
             </div>
-            <h1 style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.12; margin: 0 0 9px; letter-spacing: -.6px;">Selamat datang kembali</h1>
-            <p style="margin: 0 0 30px; color: #6b7280; font-size: 15px; line-height: 1.55;">Masuk untuk mengakses KRS, jadwal, nilai, dan administrasi akademik Anda.</p>
+            <h1 style="font-size: 33px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin: 0 0 10px;">Selamat datang di <span class="serif" style="color: #1A4F8A;">ruang akademik</span> Anda.</h1>
+            <p style="margin: 0 0 30px; color: #5B6B7E; font-size: 15px; line-height: 1.55;">Masuk menggunakan NIM, NIDN, atau email kampus untuk mengakses seluruh layanan akademik.</p>
 
             @if ($errors->any())
-                <div class="alert-error">
-                    <span class="alert-icon">!</span>
-                    <span>{{ $errors->first() }}</span>
+                <div style="display: flex; align-items: flex-start; gap: 11px; background: #FCE7E4; border: 1px solid #F3C9C3; color: #A5271A; padding: 12px 14px; border-radius: 9px; margin-bottom: 22px; font-size: 13px; line-height: 1.45;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex: none; margin-top: 1px;"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                    <span><strong>Gagal masuk.</strong> {{ $errors->first() }}</span>
                 </div>
             @endif
 
             @if (session('status'))
-                <div class="alert-success">
-                    <span class="alert-icon">✓</span>
-                    <span>{{ session('status') }}</span>
-                </div>
+                <div class="flash flash-sukses"><span class="ikon">✓</span><span style="flex: 1;">{{ session('status') }}</span></div>
             @endif
 
             <form method="post" action="{{ route('login') }}" style="display: flex; flex-direction: column; gap: 17px;">
                 @csrf
                 <div>
-                    <label for="login" class="field-label">NIM / NIDN / Email</label>
+                    <label for="login" class="lbl">NIM / NIDN / Email</label>
                     <input id="login" name="login" type="text" autocomplete="username" required autofocus
                            placeholder="Masukkan NIM, NIDN, atau email" value="{{ old('login') }}"
                            class="fld @error('login') is-invalid @enderror">
-                    @error('login')
-                        <p class="field-error">{{ $message }}</p>
-                    @enderror
+                    @error('login')<p class="err">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 7px;">
-                        <label for="password" style="font-size: 13px; font-weight: 600; color: #374151;">Kata Sandi</label>
-                        <a href="{{ route('password.request') }}" style="font-size: 12.5px; font-weight: 600;">Lupa kata sandi?</a>
+                        <label for="password" style="font-size: 12px; font-weight: 600; color: #0E1F33;">Kata Sandi</label>
+                        <a href="{{ route('password.request') }}" style="font-size: 12px; font-weight: 600;">Lupa kata sandi?</a>
                     </div>
                     <input id="password" name="password" type="password" autocomplete="current-password" required
-                           placeholder="Masukkan kata sandi"
-                           class="fld @error('password') is-invalid @enderror">
-                    @error('password')
-                        <p class="field-error">{{ $message }}</p>
-                    @enderror
+                           placeholder="Masukkan kata sandi" class="fld @error('password') is-invalid @enderror">
+                    @error('password')<p class="err">{{ $message }}</p>@enderror
                 </div>
-                <label style="display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: #374151; cursor: pointer; user-select: none;">
-                    <input name="remember" type="checkbox" value="1" style="width: 17px; height: 17px; accent-color: #1e3a8a;">
-                    Ingat saya di perangkat ini
+                <label style="display: flex; align-items: center; gap: 9px; font-size: 13px; color: #0E1F33; cursor: pointer; user-select: none;">
+                    <input name="remember" type="checkbox" value="1" style="width: 16px; height: 16px; accent-color: #1A4F8A;"> Ingat saya di perangkat ini
                 </label>
-                <button type="submit" class="btn-primary" style="margin-top: 5px;">Masuk</button>
+                <button type="submit" class="btn-primary" style="margin-top: 5px; padding: 13px;">
+                    Masuk ke SIAKAD
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                </button>
             </form>
 
-            <p style="margin: 28px 0 0; font-size: 13px; color: #8b93a5; text-align: center;">Butuh bantuan? Hubungi <a href="mailto:baak@tazkia.ac.id">BAAK Universitas Tazkia</a></p>
+            <p style="margin: 26px 0 0; padding-top: 20px; border-top: 1px solid #EEECE4; font-size: 12.5px; color: #5B6B7E;">Butuh bantuan? Hubungi <a href="mailto:baak@tazkia.ac.id" style="font-weight: 600;">Biro Akademik (BAAK)</a> — Senin–Jumat, 08.00–16.00 WIB.</p>
         </div>
     </div>
     {{-- brand side --}}
-    <div style="position: relative; overflow: hidden; background: radial-gradient(120% 120% at 80% 0%, #2a4bb0 0%, #1e3a8a 45%, #14245c 100%); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 52px;">
-        <div style="position: absolute; right: -90px; top: -60px; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(224,123,31,.45), transparent 68%);"></div>
-        <div style="position: absolute; left: -70px; bottom: -80px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.14), transparent 70%);"></div>
-        <div style="position: relative; max-width: 400px;">
-            <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; margin-bottom: 24px; backdrop-filter: blur(4px);">
-                <span style="width: 7px; height: 7px; border-radius: 50%; background: #4ade80;"></span> Portal Akademik Terpadu
+    <div style="position: relative; overflow: hidden; background: #1A4F8A; color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 46px;">
+        <svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: .85;">
+            <defs><pattern id="v4stars" width="80" height="80" patternUnits="userSpaceOnUse">
+                <g fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1">
+                    <rect x="16" y="16" width="48" height="48" transform="rotate(0 40 40)"/>
+                    <rect x="16" y="16" width="48" height="48" transform="rotate(45 40 40)"/>
+                    <circle cx="40" cy="40" r="34"/><line x1="40" y1="0" x2="40" y2="80"/><line x1="0" y1="40" x2="80" y2="40"/><line x1="0" y1="0" x2="80" y2="80"/><line x1="80" y1="0" x2="0" y2="80"/>
+                </g>
+                <g fill="rgba(244,121,32,0.22)"><circle cx="40" cy="40" r="3"/></g>
+            </pattern></defs>
+            <rect width="400" height="420" fill="url(#v4stars)"/>
+        </svg>
+        <div style="position: absolute; inset: -20%; background: radial-gradient(60% 50% at 20% 15%, rgba(244,121,32,.4), transparent 60%); pointer-events: none;"></div>
+        <div style="position: relative; display: flex; align-items: center; gap: 11px;">
+            <span style="width: 38px; height: 38px; border-radius: 8px; background: #fff; color: #1A4F8A; display: grid; place-items: center; font-weight: 800; font-size: 15px;">T</span>
+            <span style="font-weight: 700; letter-spacing: .01em;">UNIVERSITAS TAZKIA</span>
+        </div>
+        <div style="position: relative;">
+            <div style="width: 44px; height: 3px; border-radius: 2px; background: #F47920; margin-bottom: 22px;"></div>
+            <h2 style="font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -.03em; margin: 0 0 16px; max-width: 15ch;">Seluruh kehidupan akademik Anda, <span class="serif" style="color: #FFB382;">satu portal</span>.</h2>
+            <p style="margin: 0; color: rgba(255,255,255,.78); font-size: 15px; line-height: 1.6; max-width: 42ch;">KRS, jadwal, nilai, transkrip, hingga pembayaran SPP — terintegrasi dan dapat diakses kapan saja.</p>
+        </div>
+        <div style="position: relative; display: flex; gap: 14px; animation: v4float 5s ease-in-out infinite;">
+            <div style="flex: 1; background: #fff; color: #0E1F33; border-radius: 12px; padding: 15px 16px; box-shadow: 0 18px 36px -14px rgba(11,42,77,.5);">
+                <div style="display: flex; align-items: center; gap: 11px;">
+                    <span style="width: 34px; height: 34px; border-radius: 8px; background: #F2EFE7; color: #1A4F8A; display: grid; place-items: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14l2 2 5-5"/></svg></span>
+                    <div><div style="font-weight: 600; font-size: 13px;">KRS Ganjil</div><div style="font-size: 11px; color: #5B6B7E;">18 / 24 SKS</div></div>
+                </div>
+                <div style="height: 6px; border-radius: 3px; background: #F2EFE7; margin-top: 12px; overflow: hidden;"><span style="display: block; height: 100%; width: 75%; background: #F47920; border-radius: 3px;"></span></div>
             </div>
-            <h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.15; margin: 0 0 16px; letter-spacing: -.5px;">Semua urusan kuliah, dalam satu genggaman.</h2>
-            <p style="margin: 0 0 34px; color: rgba(255,255,255,.8); font-size: 15.5px; line-height: 1.6;">Dari pengisian KRS hingga cek nilai dan pembayaran UKT — cepat, rapi, dan bisa diakses kapan saja.</p>
-            {{-- floating mini cards --}}
-            <div style="display: flex; gap: 14px; animation: v3Float 5s ease-in-out infinite;">
-                <div style="flex: 1; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); border-radius: 16px; padding: 16px; backdrop-filter: blur(8px);">
-                    <div style="font-size: 11.5px; color: rgba(255,255,255,.7); margin-bottom: 8px;">IPK Kumulatif</div>
-                    <div class="num" style="font-size: 28px; font-weight: 700;">3.72</div>
-                    <div style="font-size: 11.5px; color: #86efac; margin-top: 4px;">▲ 0.08 semester ini</div>
+            <div style="flex: 1; background: #fff; color: #0E1F33; border-radius: 12px; padding: 15px 16px; box-shadow: 0 18px 36px -14px rgba(11,42,77,.5);">
+                <div style="display: flex; align-items: center; gap: 11px;">
+                    <span style="width: 34px; height: 34px; border-radius: 8px; background: #FEF1E6; color: #DD650F; display: grid; place-items: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></span>
+                    <div><div style="font-weight: 600; font-size: 13px;">IPK 3.72</div><div style="font-size: 11px; color: #5B6B7E;">Cumlaude</div></div>
                 </div>
-                <div style="flex: 1; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); border-radius: 16px; padding: 16px; backdrop-filter: blur(8px);">
-                    <div style="font-size: 11.5px; color: rgba(255,255,255,.7); margin-bottom: 8px;">SKS Ditempuh</div>
-                    <div class="num" style="font-size: 28px; font-weight: 700;">118<span style="font-size: 15px; color: rgba(255,255,255,.6);">/144</span></div>
-                    <div style="height: 5px; background: rgba(255,255,255,.2); border-radius: 3px; margin-top: 9px; overflow: hidden;"><div style="width: 82%; height: 100%; background: #e07b1f; border-radius: 3px;"></div></div>
-                </div>
+                <div class="mono" style="font-size: 11px; color: #5B6B7E; margin-top: 12px;">S1 3.45 → S7 3.72</div>
             </div>
         </div>
     </div>

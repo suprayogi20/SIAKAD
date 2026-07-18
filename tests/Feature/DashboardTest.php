@@ -27,7 +27,7 @@ class DashboardTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('Selamat datang kembali')
+            ->assertSee('Selamat datang di')
             ->assertSee('NIM / NIDN / Email');
     }
 
@@ -39,7 +39,7 @@ class DashboardTest extends TestCase
         $this->actingAs($user)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Assalamualaikum, Siti')
+            ->assertSee('Siti, ini')
             ->assertSee('KRS')
             ->assertDontSee('Log Audit');
     }

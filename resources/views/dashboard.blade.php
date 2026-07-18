@@ -1,121 +1,83 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard')
+@section('crumb-mid', 'Beranda')
+@section('crumb-now', 'Dashboard')
 
 @php
     $user = auth()->user();
-    $periodeAktif = \App\Models\Periode::aktifSaatIni();
-    $semesterBadge = $periodeAktif
-        ? 'Semester '.ucfirst($periodeAktif->semester).' '.$periodeAktif->tahun_ajaran
-        : 'Periode belum diatur';
+    $namaDepan = str($user->name)->before(' ');
+    $periode = \App\Models\Periode::aktifSaatIni();
+    $labelPeriode = $periode ? 'Semester '.ucfirst($periode->semester).' '.$periode->tahun_ajaran : 'Periode belum diatur';
 
-    // CTA mengikuti aksi utama peran
-    if ($user->can('krs.isi')) {
-        $cta = 'Isi KRS';
+    if ($user->can('mahasiswa.kelola')) {
+        $kpis = [
+            ['Mahasiswa Aktif', number_format(\App\Models\Mahasiswa::where('status', 'aktif')->count(), 0, ',', '.'), '', '#1A4F8A', 'Seluruh prodi'],
+            ['Dosen Aktif', number_format(\App\Models\Dosen::where('is_aktif', true)->count(), 0, ',', '.'), '', '#1A4F8A', number_format(\App\Models\ProgramStudi::where('is_aktif', true)->count(), 0, ',', '.').' program studi'],
+            ['Kelas Dibuka', $periode ? number_format(\App\Models\KelasKuliah::where('periode_id', $periode->id)->count(), 0, ',', '.') : '—', '', '#F47920', $periode?->kode ?? 'Belum ada periode aktif'],
+            ['KRS Menunggu', $periode ? number_format(\App\Models\Krs::where('periode_id', $periode->id)->where('status', 'diajukan')->count(), 0, ',', '.') : '—', '', '#F47920', 'Perlu persetujuan PA'],
+        ];
     } elseif ($user->can('nilai.input')) {
-        $cta = 'Input Nilai';
-    } elseif ($user->can('mahasiswa.kelola')) {
-        $cta = 'Kelola Data';
+        $jumlahKelas = $user->dosen && $periode
+            ? \App\Models\KelasDosen::where('dosen_id', $user->dosen->id)->whereHas('kelasKuliah', fn ($q) => $q->where('periode_id', $periode->id))->count()
+            : 0;
+        $kpis = [
+            ['Kelas Diampu', (string) $jumlahKelas, 'kelas', '#1A4F8A', 'Semester ini'],
+            ['Mahasiswa Wali', $user->dosen ? (string) $user->dosen->mahasiswaWali()->count() : '0', 'mhs', '#1A4F8A', 'Perwalian aktif'],
+            ['Nilai Belum Input', '—', '', '#F47920', 'Menyusul modul nilai'],
+            ['Bimbingan Aktif', '—', '', '#1A4F8A', 'Menyusul modul TA'],
+        ];
     } else {
-        $cta = 'Lihat Laporan';
+        $akmTerakhir = $user->mahasiswa?->semester()->orderByDesc('periode_id')->first();
+        $kpis = [
+            ['IPK Kumulatif', $akmTerakhir ? number_format($akmTerakhir->ipk, 2) : '—', '/ 4.00', '#1A4F8A', $akmTerakhir ? 'Sampai '.$akmTerakhir->periode->kode : 'Belum ada riwayat'],
+            ['SKS Ditempuh', $akmTerakhir ? (string) $akmTerakhir->sks_total : '—', $user->mahasiswa ? '/ '.$user->mahasiswa->kurikulum->sks_lulus : '', '#F47920', 'Menuju kelulusan'],
+            ['IPS Terakhir', $akmTerakhir ? number_format($akmTerakhir->ips, 2) : '—', '', '#1A4F8A', 'Semester lalu'],
+            ['Status', ucfirst($user->mahasiswa?->status ?? 'aktif'), '', '#2B8759', $labelPeriode],
+        ];
     }
 @endphp
 
 @section('content')
-    {{-- greeting banner --}}
-    <div style="position: relative; overflow: hidden; background: linear-gradient(115deg, #1e3a8a, #2a4bb0 70%, #17265c); color: #fff; border-radius: 22px; padding: 26px 30px; margin-bottom: 22px; display: flex; align-items: center; gap: 24px;">
-        <div style="position: absolute; right: -30px; bottom: -70px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(224,123,31,.45), transparent 68%);"></div>
-        <div style="position: relative; flex: 1;">
-            <div style="display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.22); padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 14px;">{{ $semesterBadge }}</div>
-            <h2 style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 27px; margin: 0 0 8px; letter-spacing: -.4px;">Assalamualaikum, {{ str($user->name)->before(' ') }} 👋</h2>
-            <p style="margin: 0; color: rgba(255,255,255,.82); font-size: 14.5px; line-height: 1.55; max-width: 60ch;">{{ now()->translatedFormat('l, j F Y') }} — selamat datang di portal akademik Universitas Tazkia.</p>
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 24px; flex-wrap: wrap;">
+        <div>
+            <div class="kicker">— Assalamualaikum, selamat datang</div>
+            <h1 style="font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 5px 0;">{{ $namaDepan }}, ini <span class="serif" style="color: #1A4F8A;">ringkasan</span> hari ini.</h1>
+            <div style="font-size: 13px; color: #5B6B7E;">{{ now()->translatedFormat('l, j F Y') }} · {{ $labelPeriode }}</div>
         </div>
-        <a href="#" style="position: relative; flex: none; background: #e07b1f; color: #fff; font-weight: 700; font-size: 14px; padding: 13px 22px; border-radius: 13px; box-shadow: 0 12px 26px -10px rgba(224,123,31,.8); white-space: nowrap;">{{ $cta }} →</a>
+        <div style="display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; background: #fff; border: 1px solid #E4E2DB; font-size: 12.5px; font-weight: 500;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #5B6B7E;"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            {{ $labelPeriode }}
+            <span class="pill {{ $periode ? 'pill-ok' : 'pill-muted' }}">{{ $periode ? 'Aktif' : 'Belum diatur' }}</span>
+        </div>
     </div>
 
-    {{-- stat cards (placeholder — terisi data riil saat modul terkait selesai) --}}
+    {{-- KPI --}}
     <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px;">
-        @foreach ([
-            ['label' => 'Periode Aktif', 'value' => $periodeAktif?->kode ?? '—', 'hint' => $periodeAktif?->tahun_ajaran ?? 'Belum diatur', 'icon' => 'PR', 'bg' => '#eef1fb', 'fg' => '#1e3a8a'],
-            ['label' => 'SKS Semester Ini', 'value' => '—', 'hint' => 'Menyusul modul KRS', 'icon' => 'SK', 'bg' => '#fff4ea', 'fg' => '#e07b1f'],
-            ['label' => 'IPS Terakhir', 'value' => '—', 'hint' => 'Menyusul modul nilai', 'icon' => 'IP', 'bg' => '#f0fdf4', 'fg' => '#16a34a'],
-            ['label' => 'IPK', 'value' => '—', 'hint' => 'Menyusul modul nilai', 'icon' => 'IK', 'bg' => '#eef1fb', 'fg' => '#1e3a8a'],
-        ] as $stat)
-            <div class="card" style="border-radius: 18px; padding: 18px 20px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
-                    <div style="font-size: 12.5px; color: #7a8296;">{{ $stat['label'] }}</div>
-                    <span style="width: 30px; height: 30px; border-radius: 9px; background: {{ $stat['bg'] }}; color: {{ $stat['fg'] }}; display: grid; place-items: center; font-size: 11px; font-weight: 700;">{{ $stat['icon'] }}</span>
-                </div>
-                <div class="num" style="font-size: 29px; font-weight: 700; line-height: 1; letter-spacing: -.5px;">{{ $stat['value'] }}</div>
-                <div style="font-size: 12px; color: #e07b1f; font-weight: 600; margin-top: 8px;">{{ $stat['hint'] }}</div>
+        @foreach ($kpis as [$label, $nilai, $sufiks, $warnaBar, $sub])
+            <div class="card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;">
+                <div style="font-size: 12px; color: #5B6B7E; font-weight: 500;">{{ $label }}</div>
+                <div style="font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1; display: flex; align-items: baseline; gap: 4px;">{{ $nilai }}@if($sufiks)<span style="font-size: 14px; color: #5B6B7E; font-weight: 500;">{{ $sufiks }}</span>@endif</div>
+                <div style="height: 4px; border-radius: 2px; background: #EEECE4; overflow: hidden;"><span style="display: block; height: 100%; border-radius: 2px; width: {{ $nilai === '—' ? '8%' : '70%' }}; background: {{ $warnaBar }};"></span></div>
+                <div style="font-size: 12px; color: #5B6B7E; font-weight: 500;">{{ $sub }}</div>
             </div>
         @endforeach
     </div>
 
-    {{-- main grid --}}
-    <div style="display: grid; grid-template-columns: 1.7fr 1fr; gap: 22px; margin-bottom: 22px;">
-        {{-- schedule --}}
-        <div class="card">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
-                <h3 class="card-title">Jadwal Hari Ini</h3>
-                <a href="#" style="font-size: 12.5px; font-weight: 600;">Lihat jadwal →</a>
+    {{-- panel bawah --}}
+    <div style="display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px;">
+        <div class="card" style="overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 14px; border-bottom: 1px solid #EEECE4;">
+                <div><h3 style="font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -.01em;">Jadwal Hari Ini</h3><div style="font-size: 12px; color: #5B6B7E; margin-top: 2px;">{{ now()->translatedFormat('l, j F') }}</div></div>
             </div>
-            <div style="border: 1.5px dashed #dde1ea; border-radius: 13px; padding: 38px 24px; text-align: center; background: #f7f9fc;">
-                <div style="font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 4px;">Belum ada jadwal</div>
-                <p style="margin: 0 auto; font-size: 12.5px; color: #9aa2b4; max-width: 42ch; line-height: 1.5;">Jadwal kuliah Anda akan tampil di sini setelah modul penjadwalan aktif.</p>
-            </div>
+            <div style="padding: 40px 20px; text-align: center; color: #8594A6; font-size: 13px;">Jadwal akan tampil di sini setelah kelas &amp; KRS semester berjalan terisi.</div>
         </div>
-        {{-- progress + trend --}}
-        <div style="display: flex; flex-direction: column; gap: 22px;">
-            <div class="card">
-                <h3 class="card-title" style="margin-bottom: 16px;">Progres Studi</h3>
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <div style="flex: none; width: 92px; height: 92px; border-radius: 50%; background: conic-gradient(#e07b1f 0%, #e9edf5 0%); display: grid; place-items: center;">
-                        <div style="width: 78px; height: 78px; border-radius: 50%; background: #fff; display: grid; place-items: center;">
-                            <div class="num" style="font-size: 21px; font-weight: 700; line-height: 1;">0%</div>
-                        </div>
-                    </div>
-                    <div style="flex: 1;">
-                        <div class="num" style="font-size: 24px; font-weight: 700; letter-spacing: -.4px;">— / —</div>
-                        <div style="font-size: 13px; color: #7a8296; margin-top: 3px; line-height: 1.4;">SKS ditempuh — menyusul modul KRS &amp; nilai</div>
-                    </div>
-                </div>
+        <div class="card" style="overflow: hidden;">
+            <div style="padding: 18px 20px 14px; border-bottom: 1px solid #EEECE4;">
+                <h3 style="font-size: 15px; font-weight: 600; margin: 0;">Pengumuman</h3>
+                <div style="font-size: 12px; color: #5B6B7E; margin-top: 2px;">Informasi resmi terbaru</div>
             </div>
-            <div class="card">
-                <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px;">
-                    <h3 class="card-title">Tren IPS</h3>
-                    <span style="font-size: 12px; color: #9aa2b4; font-weight: 600;">menyusul</span>
-                </div>
-                <div style="display: flex; align-items: flex-end; gap: 8px; height: 88px;">
-                    @foreach (['Smt 1', 'Smt 2', 'Smt 3', 'Smt 4', 'Smt 5', 'Smt 6'] as $smt)
-                        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; height: 100%; justify-content: flex-end;">
-                            <div style="width: 100%; border-radius: 6px 6px 0 0; background: #e9edf5; height: 18%;"></div>
-                            <div style="font-size: 10.5px; color: #9aa2b4;">{{ $smt }}</div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- bottom grid --}}
-    <div style="display: grid; grid-template-columns: 1.7fr 1fr; gap: 22px;">
-        <div class="card">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                <h3 class="card-title">Pengumuman</h3>
-                <a href="#" style="font-size: 12.5px; font-weight: 600;">Arsip →</a>
-            </div>
-            <div style="padding: 28px 0 14px; text-align: center;">
-                <div style="font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 4px;">Belum ada pengumuman</div>
-                <p style="margin: 0 auto; font-size: 12.5px; color: #9aa2b4; max-width: 44ch; line-height: 1.5;">Pengumuman akademik dari BAAK dan program studi akan tampil di sini.</p>
-            </div>
-        </div>
-        <div class="card">
-            <h3 class="card-title" style="margin-bottom: 14px;">Tugas &amp; Tenggat</h3>
-            <div style="padding: 20px 0 10px; text-align: center;">
-                <div style="font-weight: 600; font-size: 14px; color: #374151; margin-bottom: 4px;">Tidak ada tenggat</div>
-                <p style="margin: 0 auto; font-size: 12.5px; color: #9aa2b4; max-width: 36ch; line-height: 1.5;">Tenggat KRS, pembayaran, dan input nilai akan muncul di sini.</p>
-            </div>
+            <div style="padding: 40px 20px; text-align: center; color: #8594A6; font-size: 13px;">Belum ada pengumuman.</div>
         </div>
     </div>
 @endsection

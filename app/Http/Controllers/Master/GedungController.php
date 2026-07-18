@@ -10,9 +10,8 @@ class GedungController extends Controller
 {
     public function index()
     {
-        return view('master.gedung.index', [
-            'gedung' => Gedung::withCount('ruang')->orderBy('kode')->paginate(20),
-        ]);
+        // Gedung dikelola dari halaman Gedung & Ruang
+        return redirect()->route('master.ruang.index');
     }
 
     public function store(GedungRequest $request)
