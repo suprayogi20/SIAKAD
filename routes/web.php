@@ -10,9 +10,12 @@ use App\Http\Controllers\Akademik\MataKuliahController;
 use App\Http\Controllers\Dosen\JadwalMengajarController;
 use App\Http\Controllers\Dosen\NilaiKelasController;
 use App\Http\Controllers\Dosen\PerwalianController;
+use App\Http\Controllers\Keuangan\TagihanController;
+use App\Http\Controllers\Keuangan\TarifController;
 use App\Http\Controllers\Mahasiswa\JadwalController;
 use App\Http\Controllers\Mahasiswa\KhsController;
 use App\Http\Controllers\Mahasiswa\KrsController;
+use App\Http\Controllers\Mahasiswa\TagihanSayaController;
 use App\Http\Controllers\Master\DosenController;
 use App\Http\Controllers\Master\FakultasController;
 use App\Http\Controllers\Master\GedungController;
@@ -41,10 +44,26 @@ Route::middleware('auth')->group(function () {
         Route::post('ajukan', [KrsController::class, 'ajukan'])->name('ajukan');
     });
 
-    // KHS & transkrip + jadwal — mahasiswa
+    // KHS & transkrip + jadwal + tagihan — mahasiswa
     Route::middleware('permission:krs.isi')->group(function () {
         Route::get('khs', [KhsController::class, 'index'])->name('khs.index');
         Route::get('jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
+        Route::get('tagihan-saya', [TagihanSayaController::class, 'index'])->name('tagihan-saya.index');
+    });
+
+    // Keuangan — bagian keuangan/admin
+    Route::middleware('permission:keuangan.kelola')->prefix('keuangan')->name('keuangan.')->group(function () {
+        Route::get('tarif', [TarifController::class, 'index'])->name('tarif.index');
+        Route::post('tarif', [TarifController::class, 'store'])->name('tarif.store');
+        Route::post('jenis-biaya', [TarifController::class, 'storeJenis'])->name('jenis-biaya.store');
+        Route::put('tarif/{tarif}', [TarifController::class, 'update'])->name('tarif.update');
+        Route::delete('tarif/{tarif}', [TarifController::class, 'destroy'])->name('tarif.destroy');
+
+        Route::get('tagihan', [TagihanController::class, 'index'])->name('tagihan.index');
+        Route::post('tagihan/generate', [TagihanController::class, 'generate'])->name('tagihan.generate');
+        Route::get('tagihan/{tagihan}', [TagihanController::class, 'show'])->name('tagihan.show');
+        Route::post('tagihan/{tagihan}/bayar', [TagihanController::class, 'bayar'])->name('tagihan.bayar');
+        Route::post('tagihan/{tagihan}/potongan', [TagihanController::class, 'potongan'])->name('tagihan.potongan');
     });
 
     // Jadwal mengajar — dosen

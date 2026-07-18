@@ -29,7 +29,7 @@
             ['KRS', 'berkas', 'krs.index', 'krs.*'],
             ['Jadwal Kuliah', 'kalender', 'jadwal.index', 'jadwal.*'],
             ['Nilai & Transkrip', 'topi', 'khs.index', 'khs.*'],
-            ['Pembayaran SPP', 'kartu', null, null],
+            ['Pembayaran SPP', 'kartu', 'tagihan-saya.index', 'tagihan-saya.*'],
         ]];
     }
 
@@ -69,6 +69,13 @@
         $akademikAdmin[] = ['Beban Dosen', 'centang', 'akademik.beban-dosen', 'akademik.beban-dosen'];
     }
     if ($akademikAdmin) $menu[] = ['Akademik', $akademikAdmin];
+
+    if ($user->can('keuangan.kelola')) {
+        $menu[] = ['Keuangan', [
+            ['Tarif & Jenis Biaya', 'kartu', 'keuangan.tarif.index', 'keuangan.tarif.*'],
+            ['Tagihan Mahasiswa', 'berkas', 'keuangan.tagihan.index', 'keuangan.tagihan.*'],
+        ]];
+    }
 
     $sistem = [];
     if ($user->can('user.kelola')) {

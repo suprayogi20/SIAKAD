@@ -11,6 +11,7 @@ use App\Models\Mahasiswa;
 use App\Models\Pengaturan;
 use App\Models\Periode;
 use App\Models\SkalaNilai;
+use App\Models\Tagihan;
 use Illuminate\Support\Facades\DB;
 
 class KrsService
@@ -62,6 +63,7 @@ class KrsService
         if (! $this->masaKrsBerlangsung($krs->periode)) {
             throw new KrsException('Di luar masa pengisian/perubahan KRS.');
         }
+        $this->pastikanTidakMenunggak($krs);
 
         DB::transaction(function () use ($krs, $kelasKuliahId, $mahasiswa) {
             // Kunci baris kelas: kuota aman dari race condition saat KRS serentak
@@ -124,6 +126,18 @@ class KrsService
             $krs->detail()->create(['kelas_kuliah_id' => $kelas->id, 'status' => 'aktif']);
             $kelas->increment('jumlah_peserta');
         });
+    }
+
+    /** Blokir KRS bila ada tagihan belum lunas (bila pengaturan aktif). */
+    private function pastikanTidakMenunggak(Krs $krs): void
+    {
+        if (! (bool) Pengaturan::nilai('krs_blokir_jika_belum_lunas', true)) {
+            return;
+        }
+
+        if (Tagihan::adaTunggakan($krs->mahasiswa_id, $krs->periode_id)) {
+            throw new KrsException('Tagihan semester ini belum lunas — selesaikan pembayaran untuk mengisi KRS.');
+        }
     }
 
     private function pastikanPrasyaratTerpenuhi(Mahasiswa $mahasiswa, Krs $krs, $detailAktif, $prasyarat): void
@@ -231,6 +245,7 @@ class KrsService
         if (! $this->masaKrsBerlangsung($krs->periode)) {
             throw new KrsException('Di luar masa pengisian/perubahan KRS.');
         }
+        $this->pastikanTidakMenunggak($krs);
 
         $wajibPa = (bool) Pengaturan::nilai('krs_wajib_persetujuan_pa', true);
 

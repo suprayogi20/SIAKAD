@@ -33,6 +33,8 @@ class RolePermissionSeeder extends Seeder
             'krs.isi', 'krs.setujui', 'krs.kelola',
             // Nilai
             'nilai.input', 'nilai.lihat-semua', 'nilai.kunci', 'nilai.setujui-perubahan',
+            // Keuangan
+            'keuangan.lihat', 'keuangan.kelola',
             // Laporan & sistem
             'laporan.akademik',
             'user.kelola',
@@ -76,7 +78,7 @@ class RolePermissionSeeder extends Seeder
             ],
             'keuangan' => [
                 'mahasiswa.lihat',
-                // permission modul keuangan menyusul di Fase 2
+                'keuangan.lihat', 'keuangan.kelola',
             ],
             'operator_pddikti' => [
                 'mahasiswa.lihat',
@@ -89,6 +91,7 @@ class RolePermissionSeeder extends Seeder
                 'master.lihat',
                 'mahasiswa.lihat',
                 'nilai.lihat-semua',
+                'keuangan.lihat',
                 'laporan.akademik',
             ],
         ];

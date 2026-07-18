@@ -62,4 +62,9 @@ class Mahasiswa extends Model
     {
         return $this->hasMany(Krs::class);
     }
+
+    public function tagihan(): HasMany
+    {
+        return $this->hasMany(Tagihan::class);
+    }
 }
