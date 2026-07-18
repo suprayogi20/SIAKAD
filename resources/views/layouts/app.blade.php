@@ -25,7 +25,7 @@
 
     if ($user->can('krs.isi')) {
         $menu[] = ['Akademik', [
-            ['KRS', 'berkas', null, null],
+            ['KRS', 'berkas', 'krs.index', 'krs.*'],
             ['Jadwal Kuliah', 'kalender', null, null],
             ['Nilai & Transkrip', 'topi', null, null],
             ['Pembayaran SPP', 'kartu', null, null],
@@ -39,7 +39,7 @@
         $pengajaran[] = ['Input Nilai', 'pensil', null, null];
     }
     if ($user->can('krs.setujui')) {
-        $pengajaran[] = ['Perwalian', 'orang', null, null];
+        $pengajaran[] = ['Perwalian', 'orang', 'perwalian.index', 'perwalian.*'];
     }
     if ($pengajaran) $menu[] = ['Perkuliahan', $pengajaran];
 

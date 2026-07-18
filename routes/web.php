@@ -7,6 +7,8 @@ use App\Http\Controllers\Akademik\KelasKuliahController;
 use App\Http\Controllers\Akademik\KurikulumController;
 use App\Http\Controllers\Akademik\MahasiswaController;
 use App\Http\Controllers\Akademik\MataKuliahController;
+use App\Http\Controllers\Dosen\PerwalianController;
+use App\Http\Controllers\Mahasiswa\KrsController;
 use App\Http\Controllers\Master\DosenController;
 use App\Http\Controllers\Master\FakultasController;
 use App\Http\Controllers\Master\GedungController;
@@ -24,6 +26,22 @@ Route::get('/', function () {
 
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
+
+    // KRS — mahasiswa
+    Route::middleware('permission:krs.isi')->prefix('krs')->name('krs.')->group(function () {
+        Route::get('/', [KrsController::class, 'index'])->name('index');
+        Route::post('ambil', [KrsController::class, 'ambil'])->name('ambil');
+        Route::delete('detail/{detail}', [KrsController::class, 'batal'])->name('batal');
+        Route::post('ajukan', [KrsController::class, 'ajukan'])->name('ajukan');
+    });
+
+    // Perwalian — dosen PA
+    Route::middleware('permission:krs.setujui')->prefix('perwalian')->name('perwalian.')->group(function () {
+        Route::get('/', [PerwalianController::class, 'index'])->name('index');
+        Route::get('{krs}', [PerwalianController::class, 'show'])->name('show');
+        Route::patch('{krs}/setujui', [PerwalianController::class, 'setujui'])->name('setujui');
+        Route::patch('{krs}/revisi', [PerwalianController::class, 'revisi'])->name('revisi');
+    });
 
     // Master data — hanya pemegang izin master.kelola (BAAK & admin)
     Route::middleware('permission:master.kelola')->prefix('master')->name('master.')->group(function () {
