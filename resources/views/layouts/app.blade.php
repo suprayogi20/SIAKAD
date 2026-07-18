@@ -27,7 +27,7 @@
     if ($user->can('krs.isi') && $user->mahasiswa) {
         $menu[] = ['Akademik', [
             ['KRS', 'berkas', 'krs.index', 'krs.*'],
-            ['Jadwal Kuliah', 'kalender', null, null],
+            ['Jadwal Kuliah', 'kalender', 'jadwal.index', 'jadwal.*'],
             ['Nilai & Transkrip', 'topi', 'khs.index', 'khs.*'],
             ['Pembayaran SPP', 'kartu', null, null],
         ]];
@@ -36,6 +36,7 @@
     // Menu personal dosen — hanya untuk akun yang tertaut ke data dosen
     $pengajaran = [];
     if ($user->can('nilai.input') && $user->dosen) {
+        $pengajaran[] = ['Jadwal Mengajar', 'kalender', 'jadwal-mengajar.index', 'jadwal-mengajar.*'];
         $pengajaran[] = ['Kelas Saya & Input Nilai', 'pensil', 'nilai.index', 'nilai.*'];
     }
     if ($user->can('krs.setujui') && $user->dosen) {
@@ -69,13 +70,15 @@
     }
     if ($akademikAdmin) $menu[] = ['Akademik', $akademikAdmin];
 
+    $sistem = [];
     if ($user->can('user.kelola')) {
-        $menu[] = ['Sistem', [
-            ['Pengguna', 'orang', null, null],
-            ['Pengaturan', 'setel', null, null],
-            ['Log Audit', 'berkas', null, null],
-        ]];
+        $sistem[] = ['Pengguna', 'orang', 'pengguna.index', 'pengguna.*'];
+        $sistem[] = ['Pengaturan', 'setel', null, null];
     }
+    if ($user->can('audit.lihat')) {
+        $sistem[] = ['Log Audit', 'berkas', 'audit.index', 'audit.*'];
+    }
+    if ($sistem) $menu[] = ['Sistem', $sistem];
 
     $roleLabels = [
         'admin' => 'Administrator', 'baak' => 'Admin BAAK', 'kaprodi' => 'Kaprodi',

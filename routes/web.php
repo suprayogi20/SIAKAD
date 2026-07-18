@@ -7,8 +7,10 @@ use App\Http\Controllers\Akademik\KelasKuliahController;
 use App\Http\Controllers\Akademik\KurikulumController;
 use App\Http\Controllers\Akademik\MahasiswaController;
 use App\Http\Controllers\Akademik\MataKuliahController;
+use App\Http\Controllers\Dosen\JadwalMengajarController;
 use App\Http\Controllers\Dosen\NilaiKelasController;
 use App\Http\Controllers\Dosen\PerwalianController;
+use App\Http\Controllers\Mahasiswa\JadwalController;
 use App\Http\Controllers\Mahasiswa\KhsController;
 use App\Http\Controllers\Mahasiswa\KrsController;
 use App\Http\Controllers\Master\DosenController;
@@ -18,6 +20,8 @@ use App\Http\Controllers\Master\KalenderAkademikController;
 use App\Http\Controllers\Master\PeriodeController;
 use App\Http\Controllers\Master\ProgramStudiController;
 use App\Http\Controllers\Master\RuangController;
+use App\Http\Controllers\Sistem\AuditController;
+use App\Http\Controllers\Sistem\PenggunaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -37,8 +41,24 @@ Route::middleware('auth')->group(function () {
         Route::post('ajukan', [KrsController::class, 'ajukan'])->name('ajukan');
     });
 
-    // KHS & transkrip — mahasiswa
-    Route::middleware('permission:krs.isi')->get('khs', [KhsController::class, 'index'])->name('khs.index');
+    // KHS & transkrip + jadwal — mahasiswa
+    Route::middleware('permission:krs.isi')->group(function () {
+        Route::get('khs', [KhsController::class, 'index'])->name('khs.index');
+        Route::get('jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
+    });
+
+    // Jadwal mengajar — dosen
+    Route::middleware('permission:nilai.input')
+        ->get('jadwal-mengajar', [JadwalMengajarController::class, 'index'])->name('jadwal-mengajar.index');
+
+    // Sistem — admin
+    Route::middleware('permission:user.kelola')->group(function () {
+        Route::resource('pengguna', PenggunaController::class)
+            ->only(['index', 'store', 'update'])
+            ->parameters(['pengguna' => 'pengguna']);
+    });
+    Route::middleware('permission:audit.lihat')
+        ->get('audit', [AuditController::class, 'index'])->name('audit.index');
 
     // Input nilai — dosen pengampu
     Route::middleware('permission:nilai.input')->prefix('nilai-kelas')->name('nilai.')->group(function () {
