@@ -2,6 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Fakultas;
+use App\Models\Kurikulum;
+use App\Models\Mahasiswa;
+use App\Models\ProgramStudi;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,6 +40,23 @@ class DashboardTest extends TestCase
         $user = User::factory()->create(['name' => 'Siti Rahma', 'username' => '24612010001']);
         $user->assignRole('mahasiswa');
 
+        // Menu personal hanya muncul untuk akun yang tertaut ke data mahasiswa
+        $fakultas = Fakultas::create(['kode' => 'FEB', 'nama' => 'Ekonomi']);
+        $prodi = ProgramStudi::create([
+            'fakultas_id' => $fakultas->id, 'kode_pddikti' => '61201',
+            'nama' => 'Manajemen', 'jenjang' => 'S1',
+        ]);
+        $kurikulum = Kurikulum::create([
+            'program_studi_id' => $prodi->id, 'kode' => 'K2024',
+            'nama' => 'Kurikulum 2024', 'tahun_mulai' => 2024, 'sks_lulus' => 144,
+        ]);
+        Mahasiswa::create([
+            'nim' => '24612010001', 'nama' => 'Siti Rahma', 'jenis_kelamin' => 'P',
+            'tanggal_lahir' => '2006-03-15', 'nama_ibu' => 'Aminah',
+            'program_studi_id' => $prodi->id, 'kurikulum_id' => $kurikulum->id,
+            'angkatan' => 2024, 'tanggal_masuk' => '2024-09-01', 'user_id' => $user->id,
+        ]);
+
         $this->actingAs($user)
             ->get('/dashboard')
             ->assertOk()
@@ -54,6 +75,20 @@ class DashboardTest extends TestCase
             ->assertSee('Log Audit')
             ->assertSee('Pengguna')
             ->assertSee('Master Data');
+    }
+
+    public function test_admin_tanpa_tautan_tidak_melihat_menu_personal(): void
+    {
+        $admin = User::where('username', 'admin')->first();
+
+        // Admin punya semua permission, tapi menu personal mahasiswa/dosen
+        // tidak muncul karena akunnya tidak tertaut ke data tersebut
+        $this->actingAs($admin)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertDontSee('Kelas Saya & Input Nilai')
+            ->assertDontSee('Perwalian')
+            ->assertDontSee('Nilai & Transkrip');
     }
 
     public function test_pengguna_login_diarahkan_dari_root_ke_dashboard(): void

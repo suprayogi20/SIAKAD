@@ -23,7 +23,8 @@
     // Menu dibangun dari permission — [label, ikon, route name|null, pola aktif|null]
     $menu = [['Beranda', [['Dashboard', 'home', 'dashboard', 'dashboard']]]];
 
-    if ($user->can('krs.isi')) {
+    // Menu personal mahasiswa — hanya untuk akun yang tertaut ke data mahasiswa
+    if ($user->can('krs.isi') && $user->mahasiswa) {
         $menu[] = ['Akademik', [
             ['KRS', 'berkas', 'krs.index', 'krs.*'],
             ['Jadwal Kuliah', 'kalender', null, null],
@@ -32,11 +33,12 @@
         ]];
     }
 
+    // Menu personal dosen — hanya untuk akun yang tertaut ke data dosen
     $pengajaran = [];
-    if ($user->can('nilai.input')) {
+    if ($user->can('nilai.input') && $user->dosen) {
         $pengajaran[] = ['Kelas Saya & Input Nilai', 'pensil', 'nilai.index', 'nilai.*'];
     }
-    if ($user->can('krs.setujui')) {
+    if ($user->can('krs.setujui') && $user->dosen) {
         $pengajaran[] = ['Perwalian', 'orang', 'perwalian.index', 'perwalian.*'];
     }
     if ($pengajaran) $menu[] = ['Perkuliahan', $pengajaran];
