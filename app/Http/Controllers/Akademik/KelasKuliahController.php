@@ -8,6 +8,7 @@ use App\Models\KelasKuliah;
 use App\Models\MataKuliah;
 use App\Models\Periode;
 use App\Models\ProgramStudi;
+use App\Services\NilaiService;
 
 class KelasKuliahController extends Controller
 {
@@ -53,6 +54,14 @@ class KelasKuliahController extends Controller
         $kelas->update($data);
 
         return back()->with('sukses', 'Kelas berhasil diperbarui.');
+    }
+
+    /** Kunci nilai kelas — setelah ini perubahan nilai lewat berita acara. */
+    public function kunciNilai(KelasKuliah $kelas, NilaiService $nilaiService)
+    {
+        $jumlah = $nilaiService->kunciNilai($kelas);
+
+        return back()->with('sukses', "Nilai {$jumlah} peserta kelas {$kelas->mataKuliah->kode} {$kelas->nama} dikunci.");
     }
 
     public function destroy(KelasKuliah $kelas)

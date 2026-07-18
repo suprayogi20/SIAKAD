@@ -57,6 +57,13 @@
                 <td class="mono">{{ $k->jumlah_peserta }}/{{ $k->kuota }}</td>
                 <td class="td-kanan">
                     <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+                        @can('nilai.kunci')
+                            <form method="post" action="{{ route('akademik.kelas.kunci-nilai', $k) }}"
+                                  onsubmit="return confirm('Kunci nilai kelas {{ $k->mataKuliah->kode }} {{ $k->nama }}? Setelah dikunci, perubahan nilai hanya lewat berita acara.')">
+                                @csrf
+                                <button type="submit" class="btn-ubah" style="background: #FEF1E6; color: #DD650F;" title="Kunci nilai kelas">🔒 Nilai</button>
+                            </form>
+                        @endcan
                         <button class="btn-ubah" data-form="#modal-form" data-judul="Ubah Kelas"
                                 data-action="{{ route('akademik.kelas.update', $k) }}" data-method="PUT"
                                 data-f-periode-id="{{ $k->periode_id }}" data-f-mata-kuliah-id="{{ $k->mata_kuliah_id }}"

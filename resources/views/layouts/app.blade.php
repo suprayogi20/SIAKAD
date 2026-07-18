@@ -27,16 +27,14 @@
         $menu[] = ['Akademik', [
             ['KRS', 'berkas', 'krs.index', 'krs.*'],
             ['Jadwal Kuliah', 'kalender', null, null],
-            ['Nilai & Transkrip', 'topi', null, null],
+            ['Nilai & Transkrip', 'topi', 'khs.index', 'khs.*'],
             ['Pembayaran SPP', 'kartu', null, null],
         ]];
     }
 
     $pengajaran = [];
     if ($user->can('nilai.input')) {
-        $pengajaran[] = ['Jadwal Mengajar', 'kalender', null, null];
-        $pengajaran[] = ['Kelas & Mata Kuliah', 'buku', null, null];
-        $pengajaran[] = ['Input Nilai', 'pensil', null, null];
+        $pengajaran[] = ['Kelas Saya & Input Nilai', 'pensil', 'nilai.index', 'nilai.*'];
     }
     if ($user->can('krs.setujui')) {
         $pengajaran[] = ['Perwalian', 'orang', 'perwalian.index', 'perwalian.*'];

@@ -7,7 +7,9 @@ use App\Http\Controllers\Akademik\KelasKuliahController;
 use App\Http\Controllers\Akademik\KurikulumController;
 use App\Http\Controllers\Akademik\MahasiswaController;
 use App\Http\Controllers\Akademik\MataKuliahController;
+use App\Http\Controllers\Dosen\NilaiKelasController;
 use App\Http\Controllers\Dosen\PerwalianController;
+use App\Http\Controllers\Mahasiswa\KhsController;
 use App\Http\Controllers\Mahasiswa\KrsController;
 use App\Http\Controllers\Master\DosenController;
 use App\Http\Controllers\Master\FakultasController;
@@ -33,6 +35,18 @@ Route::middleware('auth')->group(function () {
         Route::post('ambil', [KrsController::class, 'ambil'])->name('ambil');
         Route::delete('detail/{detail}', [KrsController::class, 'batal'])->name('batal');
         Route::post('ajukan', [KrsController::class, 'ajukan'])->name('ajukan');
+    });
+
+    // KHS & transkrip — mahasiswa
+    Route::middleware('permission:krs.isi')->get('khs', [KhsController::class, 'index'])->name('khs.index');
+
+    // Input nilai — dosen pengampu
+    Route::middleware('permission:nilai.input')->prefix('nilai-kelas')->name('nilai.')->group(function () {
+        Route::get('/', [NilaiKelasController::class, 'index'])->name('index');
+        Route::get('{kelas}', [NilaiKelasController::class, 'show'])->name('show');
+        Route::post('{kelas}/komponen', [NilaiKelasController::class, 'simpanKomponen'])->name('komponen');
+        Route::post('{kelas}/nilai', [NilaiKelasController::class, 'simpanNilai'])->name('simpan');
+        Route::post('{kelas}/publikasi', [NilaiKelasController::class, 'publikasi'])->name('publikasi');
     });
 
     // Perwalian — dosen PA
@@ -91,6 +105,11 @@ Route::middleware('auth')->group(function () {
         Route::delete('kelas/{kelas}/jadwal/{jadwal}', [KelasJadwalController::class, 'destroy'])->name('kelas.jadwal.hapus');
         Route::get('beban-dosen', [KelasDosenController::class, 'rekap'])->name('beban-dosen');
     });
+
+    // Kunci nilai — BAAK/admin
+    Route::middleware('permission:nilai.kunci')
+        ->post('akademik/kelas/{kelas}/kunci-nilai', [KelasKuliahController::class, 'kunciNilai'])
+        ->name('akademik.kelas.kunci-nilai');
 
     // Mahasiswa — BAAK dan admin
     Route::prefix('akademik')->name('akademik.')->group(function () {
