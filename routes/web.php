@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Akademik\DokumenController;
 use App\Http\Controllers\Akademik\ImporMahasiswaController;
 use App\Http\Controllers\Akademik\JadwalUjianController;
 use App\Http\Controllers\Akademik\KelasDosenController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Mahasiswa\AbsensiController;
 use App\Http\Controllers\Mahasiswa\JadwalController;
 use App\Http\Controllers\Mahasiswa\KhsController;
 use App\Http\Controllers\Mahasiswa\KrsController;
+use App\Http\Controllers\Mahasiswa\SuratController;
 use App\Http\Controllers\Mahasiswa\TagihanSayaController;
 use App\Http\Controllers\Mahasiswa\TugasAkhirSayaController;
 use App\Http\Controllers\Master\DosenController;
@@ -33,6 +35,7 @@ use App\Http\Controllers\Master\RuangController;
 use App\Http\Controllers\Sistem\AuditController;
 use App\Http\Controllers\Sistem\FeederController;
 use App\Http\Controllers\Sistem\PenggunaController;
+use App\Http\Controllers\VerifikasiController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -40,6 +43,9 @@ Route::get('/', function () {
         ? redirect()->route('dashboard')
         : redirect()->route('login');
 });
+
+// Verifikasi keaslian surat — publik, tanpa login
+Route::get('/verifikasi/{kode}', [VerifikasiController::class, 'show'])->name('verifikasi');
 
 Route::middleware('auth')->group(function () {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
@@ -61,6 +67,16 @@ Route::middleware('auth')->group(function () {
         Route::get('tugas-akhir', [TugasAkhirSayaController::class, 'index'])->name('tugas-akhir.index');
         Route::post('tugas-akhir', [TugasAkhirSayaController::class, 'store'])->name('tugas-akhir.store');
         Route::post('tugas-akhir/bimbingan', [TugasAkhirSayaController::class, 'catatBimbingan'])->name('tugas-akhir.bimbingan');
+        Route::get('surat', [SuratController::class, 'index'])->name('surat.index');
+        Route::post('surat', [SuratController::class, 'store'])->name('surat.store');
+        Route::get('surat/{dokumen}/cetak', [SuratController::class, 'cetak'])->name('surat.cetak');
+    });
+
+    // Proses surat/dokumen — BAAK
+    Route::middleware('permission:mahasiswa.kelola')->prefix('akademik')->name('akademik.')->group(function () {
+        Route::get('dokumen', [DokumenController::class, 'index'])->name('dokumen.index');
+        Route::patch('dokumen/{dokumen}/setujui', [DokumenController::class, 'setujui'])->name('dokumen.setujui');
+        Route::patch('dokumen/{dokumen}/tolak', [DokumenController::class, 'tolak'])->name('dokumen.tolak');
     });
 
     // Bimbingan TA — dosen pembimbing

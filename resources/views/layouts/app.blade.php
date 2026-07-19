@@ -31,6 +31,7 @@
             ['Nilai & Transkrip', 'topi', 'khs.index', 'khs.*'],
             ['Absensi & Kartu Ujian', 'centang', 'absensi.index', 'absensi.*'],
             ['Tugas Akhir', 'topi', 'tugas-akhir.index', 'tugas-akhir.*'],
+            ['Permohonan Surat', 'berkas', 'surat.index', 'surat.*'],
             ['Pembayaran SPP', 'kartu', 'tagihan-saya.index', 'tagihan-saya.*'],
         ]];
     }
@@ -68,6 +69,9 @@
     }
     if ($user->can('mahasiswa.impor')) {
         $akademikAdmin[] = ['Impor Mahasiswa', 'unggah', 'akademik.mahasiswa.impor', 'akademik.mahasiswa.impor*'];
+    }
+    if ($user->can('mahasiswa.kelola')) {
+        $akademikAdmin[] = ['Permohonan Surat', 'berkas', 'akademik.dokumen.index', 'akademik.dokumen.*'];
     }
     if ($user->can('kelas.kelola')) {
         $akademikAdmin[] = ['Kelas & Jadwal', 'kalender', 'akademik.kelas.index', 'akademik.kelas.*'];
