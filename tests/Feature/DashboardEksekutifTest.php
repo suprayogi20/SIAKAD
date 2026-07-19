@@ -50,7 +50,7 @@ class DashboardEksekutifTest extends TestCase
         $pimpinan = User::factory()->create();
         $pimpinan->assignRole('pimpinan');
 
-        $this->actingAs($pimpinan)->get(route('dashboard-eksekutif'))
+        $this->actingAs($pimpinan)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Seluruh Universitas')
             ->assertSee('Manajemen')
@@ -62,28 +62,43 @@ class DashboardEksekutifTest extends TestCase
         $dekan = User::factory()->create(['fakultas_id' => $this->feb->id]);
         $dekan->assignRole('dekan');
 
-        $this->actingAs($dekan)->get(route('dashboard-eksekutif'))
+        $this->actingAs($dekan)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Fakultas Ekonomi')
             ->assertSee('Manajemen')
             ->assertDontSee('Informatika');
     }
 
-    public function test_mahasiswa_tidak_bisa_akses(): void
+    public function test_mahasiswa_mendapat_dashboard_personal_bukan_eksekutif(): void
     {
         $u = User::factory()->create();
         $u->assignRole('mahasiswa');
 
-        $this->actingAs($u)->get(route('dashboard-eksekutif'))->assertForbidden();
+        // Dashboard tunggal: mahasiswa dapat dashboard personal, bukan ringkasan eksekutif
+        $this->actingAs($u)->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Ringkasan Institusi');
     }
 
-    public function test_menu_dashboard_eksekutif_muncul_untuk_pimpinan(): void
+    public function test_dashboard_pimpinan_adalah_ringkasan_eksekutif(): void
     {
         $pimpinan = User::factory()->create();
         $pimpinan->assignRole('pimpinan');
 
+        // Tidak ada menu terpisah — dashboard utama pimpinan LANGSUNG eksekutif
         $this->actingAs($pimpinan)->get(route('dashboard'))
             ->assertOk()
+            ->assertSee('Ringkasan Institusi')
             ->assertSee('Dashboard Eksekutif');
+    }
+
+    public function test_admin_tetap_dashboard_operasional(): void
+    {
+        $admin = User::where('username', 'admin')->first();
+
+        // Admin punya mahasiswa.kelola → dashboard operasional, bukan eksekutif
+        $this->actingAs($admin)->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Ringkasan Institusi');
     }
 }

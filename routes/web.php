@@ -11,6 +11,7 @@ use App\Http\Controllers\Akademik\MahasiswaController;
 use App\Http\Controllers\Akademik\MataKuliahController;
 use App\Http\Controllers\Akademik\TugasAkhirController;
 use App\Http\Controllers\Akademik\YudisiumController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Dosen\BimbinganController;
 use App\Http\Controllers\Dosen\JadwalMengajarController;
 use App\Http\Controllers\Dosen\NilaiKelasController;
@@ -32,7 +33,6 @@ use App\Http\Controllers\Master\KalenderAkademikController;
 use App\Http\Controllers\Master\PeriodeController;
 use App\Http\Controllers\Master\ProgramStudiController;
 use App\Http\Controllers\Master\RuangController;
-use App\Http\Controllers\Pimpinan\DashboardEksekutifController;
 use App\Http\Controllers\Sistem\AuditController;
 use App\Http\Controllers\Sistem\FeederController;
 use App\Http\Controllers\Sistem\PenggunaController;
@@ -49,7 +49,7 @@ Route::get('/', function () {
 Route::get('/verifikasi/{kode}', [VerifikasiController::class, 'show'])->name('verifikasi');
 
 Route::middleware('auth')->group(function () {
-    Route::view('/dashboard', 'dashboard')->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // KRS — mahasiswa
     Route::middleware('permission:krs.isi')->prefix('krs')->name('krs.')->group(function () {
@@ -136,10 +136,6 @@ Route::middleware('auth')->group(function () {
     });
     Route::middleware('permission:audit.lihat')
         ->get('audit', [AuditController::class, 'index'])->name('audit.index');
-
-    // Dashboard eksekutif — pimpinan/dekan/kaprodi (read-only)
-    Route::middleware('permission:dashboard.eksekutif')
-        ->get('dashboard-eksekutif', [DashboardEksekutifController::class, 'index'])->name('dashboard-eksekutif');
 
     // Sinkronisasi PDDIKTI Neo Feeder — operator PDDIKTI/admin
     Route::middleware('permission:feeder.sinkron')->prefix('feeder')->name('feeder.')->group(function () {

@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Pimpinan;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Dosen;
 use App\Models\Mahasiswa;
 use App\Models\MahasiswaSemester;
@@ -12,17 +11,33 @@ use App\Models\ProgramStudi;
 use App\Models\Tagihan;
 use Illuminate\Http\Request;
 
-class DashboardEksekutifController extends Controller
+class DashboardController extends Controller
 {
+    /**
+     * Dashboard landing tunggal — kontennya menyesuaikan peran:
+     * peran pengawasan (pimpinan/dekan/kaprodi) mendapat ringkasan
+     * eksekutif; peran operasional/personal mendapat dashboard biasa.
+     */
     public function index(Request $request)
+    {
+        $user = $request->user();
+
+        // Kaprodi/dekan/pimpinan: dashboard utama = ringkasan eksekutif.
+        // Admin/BAAK tetap ke dashboard operasional (punya mahasiswa.kelola).
+        if ($user->can('dashboard.eksekutif') && ! $user->can('mahasiswa.kelola')) {
+            return $this->eksekutif($request);
+        }
+
+        return view('dashboard');
+    }
+
+    private function eksekutif(Request $request)
     {
         $ids = $request->user()->cakupanProdiIds(); // null = semua
         $periode = Periode::aktifSaatIni();
 
-        // Builder mahasiswa dalam cakupan — panggil $mhs() untuk query baru
         $mhs = fn () => Mahasiswa::query()->when($ids !== null, fn ($q) => $q->whereIn('program_studi_id', $ids));
 
-        // Distribusi per prodi
         $perProdi = ProgramStudi::query()
             ->when($ids !== null, fn ($q) => $q->whereIn('id', $ids))
             ->withCount([
@@ -33,7 +48,6 @@ class DashboardEksekutifController extends Controller
             ->orderByDesc('aktif')
             ->get();
 
-        // IPK rata-rata dari AKM terbaru tiap mahasiswa dalam cakupan
         $ipkRata = MahasiswaSemester::query()
             ->whereIn('mahasiswa_id', $mhs()->pluck('id'))
             ->whereIn('id', function ($q) {
@@ -41,13 +55,11 @@ class DashboardEksekutifController extends Controller
             })
             ->avg('ipk');
 
-        // Distribusi status
         $perStatus = $mhs()
             ->selectRaw('status, count(*) as jumlah')
             ->groupBy('status')
             ->pluck('jumlah', 'status');
 
-        // Keuangan (hanya bila berwenang)
         $keuangan = null;
         if ($request->user()->can('keuangan.lihat') && $periode) {
             $tagihanQuery = Tagihan::where('periode_id', $periode->id)

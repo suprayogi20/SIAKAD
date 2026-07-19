@@ -13,14 +13,16 @@
     </x-page-header>
 
     <x-tabel title="Daftar Kurikulum" :paginator="$kurikulum">
-        <x-slot:filter>
-            <select name="program_studi_id" onchange="this.form.submit()" style="padding: 9px 12px; border-radius: 8px; background: #fff; border: 1px solid #E4E2DB; font-size: 12.5px; font-weight: 500; color: #0E1F33; cursor: pointer;">
-                <option value="">Semua Program Studi</option>
-                @foreach ($programStudi as $prodi)
-                    <option value="{{ $prodi->id }}" @selected(request('program_studi_id') == $prodi->id)>{{ $prodi->nama }}</option>
-                @endforeach
-            </select>
-        </x-slot:filter>
+        @if ($programStudi->count() > 1)
+            <x-slot:filter>
+                <select name="program_studi_id" onchange="this.form.submit()" style="padding: 9px 12px; border-radius: 8px; background: #fff; border: 1px solid #E4E2DB; font-size: 12.5px; font-weight: 500; color: #0E1F33; cursor: pointer;">
+                    <option value="">Semua Program Studi</option>
+                    @foreach ($programStudi as $prodi)
+                        <option value="{{ $prodi->id }}" @selected(request('program_studi_id') == $prodi->id)>{{ $prodi->nama }}</option>
+                    @endforeach
+                </select>
+            </x-slot:filter>
+        @endif
         <x-slot:head>
             <th>Kode</th><th>Nama Kurikulum</th><th>Program Studi</th><th>Tahun Mulai</th><th>SKS Lulus</th><th>Mata Kuliah</th><th>Status</th><th class="th-kanan">Aksi</th>
         </x-slot:head>
