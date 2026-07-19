@@ -125,6 +125,23 @@ class MasterDataTest extends TestCase
         $this->assertTrue($baru->fresh()->is_aktif);
     }
 
+    public function test_aktifkan_periode_yang_sudah_aktif_tetap_aktif(): void
+    {
+        // Regresi: mass-update menonaktifkan semua lalu $model->update(true)
+        // dulu no-op (dirty check) → periode malah non-aktif.
+        $periode = Periode::create([
+            'kode' => '20261', 'tahun_ajaran' => '2026/2027', 'semester' => 'ganjil',
+            'tanggal_mulai' => '2026-09-01', 'tanggal_selesai' => '2027-01-31', 'is_aktif' => true,
+        ]);
+
+        $this->actingAs($this->baak)
+            ->patch(route('master.periode.aktifkan', $periode))
+            ->assertSessionHas('sukses');
+
+        $this->assertTrue($periode->fresh()->is_aktif);
+        $this->assertSame(1, Periode::where('is_aktif', true)->count());
+    }
+
     public function test_periode_aktif_tidak_bisa_dihapus(): void
     {
         $periode = Periode::create([

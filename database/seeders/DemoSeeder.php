@@ -86,7 +86,8 @@ class DemoSeeder extends Seeder
         $this->aktif = Periode::firstOrCreate(['kode' => '20261'],
             ['tahun_ajaran' => '2026/2027', 'semester' => 'ganjil', 'tanggal_mulai' => '2026-09-01', 'tanggal_selesai' => '2027-01-31']);
         Periode::where('is_aktif', true)->update(['is_aktif' => false]);
-        $this->aktif->update(['is_aktif' => true]);
+        Periode::whereKey($this->aktif->getKey())->update(['is_aktif' => true]);
+        $this->aktif->refresh();
 
         foreach ([
             ['herregistrasi', now()->subDays(10), now()->subDays(3)],

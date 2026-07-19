@@ -36,9 +36,12 @@ class PeriodeController extends Controller
     public function aktifkan(Periode $periode)
     {
         DB::transaction(function () use ($periode) {
+            // Mass-update by key (bukan $periode->update) agar tetap dijalankan
+            // walau periode ini sudah is_aktif=true di memori — hindari no-op dirty check.
             Periode::where('is_aktif', true)->update(['is_aktif' => false]);
-            $periode->update(['is_aktif' => true]);
+            Periode::whereKey($periode->getKey())->update(['is_aktif' => true]);
         });
+        $periode->refresh();
 
         return back()->with('sukses', "Periode {$periode->kode} kini menjadi periode aktif.");
     }
