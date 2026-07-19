@@ -17,7 +17,7 @@ class KelasKuliahController extends Controller
         $periodeId = request('periode_id') ?? Periode::aktifSaatIni()?->id;
 
         return view('akademik.kelas.index', [
-            'kelas' => KelasKuliah::with(['mataKuliah', 'programStudi', 'dosen.dosen', 'jadwal.ruang'])
+            'kelas' => KelasKuliah::with(['mataKuliah', 'programStudi', 'dosen.dosen', 'jadwal.ruang', 'jadwalUjian'])
                 ->when($periodeId, fn ($q) => $q->where('periode_id', $periodeId))
                 ->when(request('program_studi_id'), fn ($q, $id) => $q->where('program_studi_id', $id))
                 ->when(request('cari'), fn ($q, $cari) => $q->whereHas('mataKuliah', fn ($w) => $w

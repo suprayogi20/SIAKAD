@@ -54,7 +54,13 @@
                     @empty <span style="color: #8594A6;">—</span> @endforelse
                     <button class="btn-ubah" style="margin-top: 3px; padding: 3px 8px; font-size: 11px;" data-form="#modal-jadwal" data-judul="Tambah Jadwal — {{ $k->mataKuliah->kode }} {{ $k->nama }}" data-action="{{ route('akademik.kelas.jadwal.tambah', $k) }}">+ Jadwal</button>
                 </td>
-                <td class="mono">{{ $k->jumlah_peserta }}/{{ $k->kuota }}</td>
+                <td class="mono">{{ $k->jumlah_peserta }}/{{ $k->kuota }}
+                    @foreach ($k->jadwalUjian as $ujian)
+                        <div style="margin-top: 3px;"><span class="pill pill-warn mono" style="font-size: 9.5px;">{{ strtoupper($ujian->jenis) }} {{ $ujian->tanggal->format('d/m') }}</span>
+                        <form method="post" action="{{ route('akademik.kelas.ujian.hapus', [$k, $ujian]) }}" style="display: inline;">@csrf @method('DELETE')<button type="submit" title="Hapus jadwal ujian" style="border: none; background: none; color: #C0392B; cursor: pointer; font-size: 11px; padding: 0;">×</button></form></div>
+                    @endforeach
+                    <button class="btn-ubah" style="margin-top: 3px; padding: 3px 8px; font-size: 11px;" data-form="#modal-ujian" data-judul="Jadwal Ujian — {{ $k->mataKuliah->kode }} {{ $k->nama }}" data-action="{{ route('akademik.kelas.ujian.simpan', $k) }}">+ Ujian</button>
+                </td>
                 <td class="td-kanan">
                     <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
                         @can('nilai.kunci')
@@ -118,6 +124,22 @@
         <x-field label="SKS Diampu" name="sks_diampu" type="number" :required="true" value="3" />
         <x-field label="Rencana Pertemuan" name="rencana_pertemuan" type="number" value="16" />
         <x-checkbox name="is_koordinator" :checked="false"><span style="font-weight: 600;">Koordinator kelas</span></x-checkbox>
+    </x-modal-form>
+
+    <x-modal-form id="modal-ujian" title="Jadwal Ujian" subtitle="UTS/UAS per kelas — muncul di kartu ujian mahasiswa." :action="'#'" lebar="480px">
+        <x-select label="Jenis" name="jenis" :required="true">
+            <option value="uts">UTS</option>
+            <option value="uas">UAS</option>
+        </x-select>
+        <x-field label="Tanggal" name="tanggal" type="date" :required="true" />
+        <x-field label="Jam Mulai" name="jam_mulai" type="time" :required="true" value="08:00" />
+        <x-field label="Jam Selesai" name="jam_selesai" type="time" :required="true" value="10:00" />
+        <x-select label="Ruang" name="ruang_id" :span="true">
+            <option value="">— Tanpa ruang (online) —</option>
+            @foreach (\App\Models\Ruang::where('is_aktif', true)->orderBy('kode')->get() as $r)
+                <option value="{{ $r->id }}">{{ $r->kode }} (kap. {{ $r->kapasitas }})</option>
+            @endforeach
+        </x-select>
     </x-modal-form>
 
     <x-modal-form id="modal-jadwal" title="Tambah Jadwal" subtitle="Sistem menolak jadwal yang bentrok ruang atau dosen." :action="'#'" lebar="480px">

@@ -50,7 +50,10 @@
                                 <span class="pill {{ $k->jumlah_dinilai >= $k->jumlah_aktif && $k->jumlah_aktif > 0 ? 'pill-ok' : 'pill-muted' }} mono">{{ $k->jumlah_dinilai }}/{{ $k->jumlah_aktif }}</span>
                             </td>
                             <td class="td-kanan">
-                                <a href="{{ route('nilai.show', $k) }}" class="btn-ubah">Kelola Nilai</a>
+                                <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+                                    <a href="{{ route('presensi.index', $k) }}" class="btn-ubah" style="background: #FEF1E6; color: #DD650F;">Presensi & BAP</a>
+                                    <a href="{{ route('nilai.show', $k) }}" class="btn-ubah">Kelola Nilai</a>
+                                </div>
                             </td>
                         </tr>
                     @endforeach

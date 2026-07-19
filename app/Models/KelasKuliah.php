@@ -55,6 +55,16 @@ class KelasKuliah extends Model
         return $this->hasMany(KrsDetail::class);
     }
 
+    public function pertemuan(): HasMany
+    {
+        return $this->hasMany(Pertemuan::class);
+    }
+
+    public function jadwalUjian(): HasMany
+    {
+        return $this->hasMany(JadwalUjian::class);
+    }
+
     public function getSisaKuotaAttribute(): int
     {
         return max(0, $this->kuota - $this->jumlah_peserta);

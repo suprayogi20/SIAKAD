@@ -43,4 +43,24 @@ class KrsDetail extends Model
     {
         return $this->hasMany(NilaiKomponen::class);
     }
+
+    public function presensi(): HasMany
+    {
+        return $this->hasMany(Presensi::class);
+    }
+
+    /**
+     * Persentase kehadiran: hadir / presensi tercatat.
+     * Tanpa catatan presensi dianggap 100 (tidak menghukum mahasiswa
+     * bila dosen belum mengisi presensi).
+     */
+    public function persentaseKehadiran(): int
+    {
+        $total = $this->presensi()->count();
+        if ($total === 0) {
+            return 100;
+        }
+
+        return (int) round($this->presensi()->where('status', 'hadir')->count() / $total * 100);
+    }
 }

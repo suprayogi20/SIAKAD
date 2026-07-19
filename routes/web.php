@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Akademik\ImporMahasiswaController;
+use App\Http\Controllers\Akademik\JadwalUjianController;
 use App\Http\Controllers\Akademik\KelasDosenController;
 use App\Http\Controllers\Akademik\KelasJadwalController;
 use App\Http\Controllers\Akademik\KelasKuliahController;
@@ -10,8 +11,10 @@ use App\Http\Controllers\Akademik\MataKuliahController;
 use App\Http\Controllers\Dosen\JadwalMengajarController;
 use App\Http\Controllers\Dosen\NilaiKelasController;
 use App\Http\Controllers\Dosen\PerwalianController;
+use App\Http\Controllers\Dosen\PresensiController;
 use App\Http\Controllers\Keuangan\TagihanController;
 use App\Http\Controllers\Keuangan\TarifController;
+use App\Http\Controllers\Mahasiswa\AbsensiController;
 use App\Http\Controllers\Mahasiswa\JadwalController;
 use App\Http\Controllers\Mahasiswa\KhsController;
 use App\Http\Controllers\Mahasiswa\KrsController;
@@ -50,6 +53,16 @@ Route::middleware('auth')->group(function () {
         Route::get('khs', [KhsController::class, 'index'])->name('khs.index');
         Route::get('jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
         Route::get('tagihan-saya', [TagihanSayaController::class, 'index'])->name('tagihan-saya.index');
+        Route::get('absensi', [AbsensiController::class, 'index'])->name('absensi.index');
+    });
+
+    // Presensi & BAP — dosen pengampu
+    Route::middleware('permission:nilai.input')->prefix('presensi-kelas')->name('presensi.')->group(function () {
+        Route::get('{kelas}', [PresensiController::class, 'index'])->name('index');
+        Route::post('{kelas}/pertemuan', [PresensiController::class, 'store'])->name('store');
+        Route::get('{kelas}/pertemuan/{pertemuan}', [PresensiController::class, 'show'])->name('show');
+        Route::post('{kelas}/pertemuan/{pertemuan}', [PresensiController::class, 'simpan'])->name('simpan');
+        Route::delete('{kelas}/pertemuan/{pertemuan}', [PresensiController::class, 'destroy'])->name('hapus');
     });
 
     // Keuangan — bagian keuangan/admin
@@ -150,6 +163,8 @@ Route::middleware('auth')->group(function () {
         Route::post('kelas/{kelas}/jadwal', [KelasJadwalController::class, 'store'])->name('kelas.jadwal.tambah');
         Route::delete('kelas/{kelas}/jadwal/{jadwal}', [KelasJadwalController::class, 'destroy'])->name('kelas.jadwal.hapus');
         Route::get('beban-dosen', [KelasDosenController::class, 'rekap'])->name('beban-dosen');
+        Route::post('kelas/{kelas}/ujian', [JadwalUjianController::class, 'store'])->name('kelas.ujian.simpan');
+        Route::delete('kelas/{kelas}/ujian/{ujian}', [JadwalUjianController::class, 'destroy'])->name('kelas.ujian.hapus');
     });
 
     // Kunci nilai — BAAK/admin

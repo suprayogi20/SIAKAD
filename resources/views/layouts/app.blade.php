@@ -29,6 +29,7 @@
             ['KRS', 'berkas', 'krs.index', 'krs.*'],
             ['Jadwal Kuliah', 'kalender', 'jadwal.index', 'jadwal.*'],
             ['Nilai & Transkrip', 'topi', 'khs.index', 'khs.*'],
+            ['Absensi & Kartu Ujian', 'centang', 'absensi.index', 'absensi.*'],
             ['Pembayaran SPP', 'kartu', 'tagihan-saya.index', 'tagihan-saya.*'],
         ]];
     }
@@ -141,7 +142,7 @@
 
     {{-- MAIN --}}
     <div style="min-width: 0; display: flex; flex-direction: column;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 32px; border-bottom: 1px solid #E4E2DB; background: #fff; position: sticky; top: 0; z-index: 20;">
+        <div id="topbar" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 32px; border-bottom: 1px solid #E4E2DB; background: #fff; position: sticky; top: 0; z-index: 20;">
             <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5B6B7E;">
                 <span>{{ $peranUtama }}</span><span style="opacity: .4;">/</span><span>@yield('crumb-mid', 'Portal')</span><span style="opacity: .4;">/</span><span style="color: #0E1F33; font-weight: 500;">@yield('crumb-now', 'Dashboard')</span>
             </div>
