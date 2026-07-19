@@ -32,6 +32,7 @@ use App\Http\Controllers\Master\KalenderAkademikController;
 use App\Http\Controllers\Master\PeriodeController;
 use App\Http\Controllers\Master\ProgramStudiController;
 use App\Http\Controllers\Master\RuangController;
+use App\Http\Controllers\Pimpinan\DashboardEksekutifController;
 use App\Http\Controllers\Sistem\AuditController;
 use App\Http\Controllers\Sistem\FeederController;
 use App\Http\Controllers\Sistem\PenggunaController;
@@ -135,6 +136,10 @@ Route::middleware('auth')->group(function () {
     });
     Route::middleware('permission:audit.lihat')
         ->get('audit', [AuditController::class, 'index'])->name('audit.index');
+
+    // Dashboard eksekutif — pimpinan/dekan/kaprodi (read-only)
+    Route::middleware('permission:dashboard.eksekutif')
+        ->get('dashboard-eksekutif', [DashboardEksekutifController::class, 'index'])->name('dashboard-eksekutif');
 
     // Sinkronisasi PDDIKTI Neo Feeder — operator PDDIKTI/admin
     Route::middleware('permission:feeder.sinkron')->prefix('feeder')->name('feeder.')->group(function () {

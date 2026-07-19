@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Akademik;
 
+use App\Http\Controllers\Concerns\MembatasiCakupanProdi;
 use App\Http\Controllers\Controller;
 use App\Models\KelasJadwal;
 use App\Models\KelasKuliah;
@@ -10,10 +11,14 @@ use Illuminate\Http\Request;
 
 class KelasJadwalController extends Controller
 {
+    use MembatasiCakupanProdi;
+
     public function __construct(private JadwalService $jadwalService) {}
 
     public function store(Request $request, KelasKuliah $kelas)
     {
+        $this->pastikanBolehProdi($kelas->program_studi_id);
+
         $data = $request->validate([
             'hari' => ['required', 'integer', 'min:1', 'max:7'],
             'jam_mulai' => ['required', 'date_format:H:i'],
@@ -44,6 +49,8 @@ class KelasJadwalController extends Controller
 
     public function destroy(KelasKuliah $kelas, KelasJadwal $jadwal)
     {
+        $this->pastikanBolehProdi($kelas->program_studi_id);
+
         if ($kelas->is_terkunci) {
             return back()->with('gagal', 'Kelas sudah dikunci.');
         }

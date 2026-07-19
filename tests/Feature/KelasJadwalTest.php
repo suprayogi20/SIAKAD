@@ -37,14 +37,14 @@ class KelasJadwalTest extends TestCase
         parent::setUp();
         $this->seed(RolePermissionSeeder::class);
 
-        $this->kaprodi = User::factory()->create();
-        $this->kaprodi->assignRole('kaprodi');
-
         $fakultas = Fakultas::create(['kode' => 'FEB', 'nama' => 'Ekonomi']);
         $this->prodi = ProgramStudi::create([
             'fakultas_id' => $fakultas->id, 'kode_pddikti' => '61201',
             'nama' => 'Manajemen', 'jenjang' => 'S1',
         ]);
+
+        $this->kaprodi = User::factory()->create(['program_studi_id' => $this->prodi->id]);
+        $this->kaprodi->assignRole('kaprodi');
         $kurikulum = Kurikulum::create([
             'program_studi_id' => $this->prodi->id, 'kode' => 'K2024',
             'nama' => 'Kurikulum 2024', 'tahun_mulai' => 2024, 'sks_lulus' => 144,

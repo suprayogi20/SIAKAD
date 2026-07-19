@@ -85,6 +85,24 @@
                         </div>
                         @error('roles')<p class="err">{{ $message }}</p>@enderror
                     </div>
+                    <div>
+                        <label class="lbl">Cakupan Prodi <span style="color:#8594A6;font-weight:400;">(untuk Kaprodi)</span></label>
+                        <select name="program_studi_id" class="fld">
+                            <option value="">— Tidak dibatasi —</option>
+                            @foreach ($programStudi as $prodi)
+                                <option value="{{ $prodi->id }}" @selected(old('program_studi_id') == $prodi->id)>{{ $prodi->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="lbl">Cakupan Fakultas <span style="color:#8594A6;font-weight:400;">(untuk Dekan)</span></label>
+                        <select name="fakultas_id" class="fld">
+                            <option value="">— Tidak dibatasi —</option>
+                            @foreach ($fakultas as $f)
+                                <option value="{{ $f->id }}" @selected(old('fakultas_id') == $f->id)>{{ $f->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
                 <div style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid #EEECE4;">
                     <button type="button" data-modal-close class="btn-secondary">Batal</button>
@@ -140,6 +158,24 @@
                                     </label>
                                 @endforeach
                             </div>
+                        </div>
+                        <div>
+                            <label class="lbl">Cakupan Prodi <span style="color:#8594A6;font-weight:400;">(Kaprodi)</span></label>
+                            <select name="program_studi_id" class="fld">
+                                <option value="">— Tidak dibatasi —</option>
+                                @foreach ($programStudi as $prodi)
+                                    <option value="{{ $prodi->id }}" @selected($u->program_studi_id == $prodi->id)>{{ $prodi->nama }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="lbl">Cakupan Fakultas <span style="color:#8594A6;font-weight:400;">(Dekan)</span></label>
+                            <select name="fakultas_id" class="fld">
+                                <option value="">— Tidak dibatasi —</option>
+                                @foreach ($fakultas as $f)
+                                    <option value="{{ $f->id }}" @selected($u->fakultas_id == $f->id)>{{ $f->nama }}</option>
+                                @endforeach
+                            </select>
                         </div>
                     </div>
                     <div style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid #EEECE4;">

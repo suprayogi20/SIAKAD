@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Akademik;
 
+use App\Http\Controllers\Concerns\MembatasiCakupanProdi;
 use App\Http\Controllers\Controller;
 use App\Models\Dosen;
 use App\Models\KelasDosen;
@@ -11,9 +12,13 @@ use Illuminate\Http\Request;
 
 class KelasDosenController extends Controller
 {
+    use MembatasiCakupanProdi;
+
     /** Plotting dosen pengampu ke kelas (mendukung team teaching). */
     public function store(Request $request, KelasKuliah $kelas)
     {
+        $this->pastikanBolehProdi($kelas->program_studi_id);
+
         $data = $request->validate([
             'dosen_id' => ['required', 'exists:dosen,id'],
             'sks_diampu' => ['required', 'numeric', 'min:0.5', 'max:24'],
@@ -46,6 +51,8 @@ class KelasDosenController extends Controller
 
     public function destroy(KelasKuliah $kelas, KelasDosen $pengampu)
     {
+        $this->pastikanBolehProdi($kelas->program_studi_id);
+
         if ($kelas->is_terkunci) {
             return back()->with('gagal', 'Kelas sudah dikunci.');
         }
@@ -63,7 +70,7 @@ class KelasDosenController extends Controller
         $periodeId = request('periode_id') ?? Periode::aktifSaatIni()?->id;
 
         return view('akademik.beban-dosen.index', [
-            'beban' => Dosen::query()
+            'beban' => $this->batasiProdi(Dosen::query())
                 ->withSum(['kelasDiampu as total_sks' => fn ($q) => $q
                     ->whereHas('kelasKuliah', fn ($w) => $w->where('periode_id', $periodeId)),
                 ], 'sks_diampu')

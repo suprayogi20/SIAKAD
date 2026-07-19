@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Akademik;
 
+use App\Http\Controllers\Concerns\MembatasiCakupanProdi;
 use App\Http\Controllers\Controller;
 use App\Models\JadwalUjian;
 use App\Models\KelasKuliah;
@@ -10,8 +11,11 @@ use Illuminate\Validation\Rule;
 
 class JadwalUjianController extends Controller
 {
+    use MembatasiCakupanProdi;
+
     public function store(Request $request, KelasKuliah $kelas)
     {
+        $this->pastikanBolehProdi($kelas->program_studi_id);
         $data = $request->validate([
             'jenis' => ['required', Rule::in(['uts', 'uas'])],
             'tanggal' => ['required', 'date'],
@@ -30,6 +34,7 @@ class JadwalUjianController extends Controller
 
     public function destroy(KelasKuliah $kelas, JadwalUjian $ujian)
     {
+        $this->pastikanBolehProdi($kelas->program_studi_id);
         abort_unless($ujian->kelas_kuliah_id === $kelas->id, 404);
         $ujian->delete();
 

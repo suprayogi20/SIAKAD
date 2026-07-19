@@ -41,6 +41,7 @@ class RolePermissionSeeder extends Seeder
             'ta.kelola', 'yudisium.kelola',
             // Laporan & sistem
             'laporan.akademik',
+            'dashboard.eksekutif',
             'user.kelola',
             'audit.lihat',
         ];
@@ -69,6 +70,16 @@ class RolePermissionSeeder extends Seeder
                 'nilai.lihat-semua',
                 'ta.kelola',
                 'laporan.akademik',
+                'dashboard.eksekutif',
+            ],
+            'dekan' => [
+                'master.lihat',
+                'kurikulum.lihat',
+                'mahasiswa.lihat',
+                'kelas.lihat',
+                'nilai.lihat-semua',
+                'laporan.akademik',
+                'dashboard.eksekutif',
             ],
             'dosen' => [
                 'kelas.lihat',
@@ -99,6 +110,7 @@ class RolePermissionSeeder extends Seeder
                 'nilai.lihat-semua',
                 'keuangan.lihat',
                 'laporan.akademik',
+                'dashboard.eksekutif',
             ],
         ];
 

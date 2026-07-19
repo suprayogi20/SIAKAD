@@ -21,7 +21,11 @@
     ];
 
     // Menu dibangun dari permission — [label, ikon, route name|null, pola aktif|null]
-    $menu = [['Beranda', [['Dashboard', 'home', 'dashboard', 'dashboard']]]];
+    $beranda = [['Dashboard', 'home', 'dashboard', 'dashboard']];
+    if ($user->can('dashboard.eksekutif')) {
+        $beranda[] = ['Dashboard Eksekutif', 'gedung', 'dashboard-eksekutif', 'dashboard-eksekutif'];
+    }
+    $menu = [['Beranda', $beranda]];
 
     // Menu personal mahasiswa — hanya untuk akun yang tertaut ke data mahasiswa
     if ($user->can('krs.isi') && $user->mahasiswa) {

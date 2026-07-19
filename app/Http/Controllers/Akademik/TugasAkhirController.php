@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Akademik;
 
+use App\Http\Controllers\Concerns\MembatasiCakupanProdi;
 use App\Http\Controllers\Controller;
 use App\Models\Dosen;
 use App\Models\Pengaturan;
-use App\Models\ProgramStudi;
 use App\Models\Ruang;
 use App\Models\SkalaNilai;
 use App\Models\TugasAkhir;
@@ -13,10 +13,13 @@ use Illuminate\Http\Request;
 
 class TugasAkhirController extends Controller
 {
+    use MembatasiCakupanProdi;
+
     public function index()
     {
         return view('akademik.tugas-akhir.index', [
-            'daftarTa' => TugasAkhir::with(['mahasiswa.programStudi', 'pembimbing1', 'pembimbing2', 'penguji1', 'ruangSidang'])
+            'daftarTa' => $this->batasiProdiRelasi(TugasAkhir::query(), 'mahasiswa')
+                ->with(['mahasiswa.programStudi', 'pembimbing1', 'pembimbing2', 'penguji1', 'ruangSidang'])
                 ->withCount(['bimbingan as bimbingan_valid' => fn ($q) => $q->where('is_disetujui', true)])
                 ->when(request('status'), fn ($q, $s) => $q->where('status', $s))
                 ->when(request('cari'), fn ($q, $cari) => $q->whereHas('mahasiswa', fn ($w) => $w
@@ -26,14 +29,22 @@ class TugasAkhirController extends Controller
                 ->withQueryString(),
             'dosen' => Dosen::where('is_aktif', true)->orderBy('nama')->get(),
             'ruang' => Ruang::where('is_aktif', true)->orderBy('kode')->get(),
-            'programStudi' => ProgramStudi::where('is_aktif', true)->orderBy('nama')->get(),
+            'programStudi' => $this->prodiCakupan(),
             'minBimbingan' => (int) Pengaturan::nilai('min_bimbingan_sidang', 8),
         ]);
+    }
+
+    /** Pastikan TA milik mahasiswa dalam cakupan pengguna. */
+    private function pastikanBolehTa(TugasAkhir $ta): void
+    {
+        $this->pastikanBolehProdi($ta->mahasiswa->program_studi_id);
     }
 
     /** Setujui judul + plot pembimbing → status bimbingan. */
     public function setujui(Request $request, TugasAkhir $ta)
     {
+        $this->pastikanBolehTa($ta);
+
         $data = $request->validate([
             'pembimbing1_id' => ['required', 'exists:dosen,id'],
             'pembimbing2_id' => ['nullable', 'exists:dosen,id', 'different:pembimbing1_id'],
@@ -51,6 +62,7 @@ class TugasAkhirController extends Controller
     /** Jadwalkan sidang + plot penguji. */
     public function jadwalkanSidang(Request $request, TugasAkhir $ta)
     {
+        $this->pastikanBolehTa($ta);
         $data = $request->validate([
             'jadwal_sidang' => ['required', 'date', 'after:now'],
             'ruang_sidang_id' => ['nullable', 'exists:ruang,id'],
@@ -76,6 +88,7 @@ class TugasAkhirController extends Controller
     /** Input hasil sidang → selesai (lulus sidang) atau revisi. */
     public function hasilSidang(Request $request, TugasAkhir $ta)
     {
+        $this->pastikanBolehTa($ta);
         $data = $request->validate([
             'nilai_sidang' => ['required', 'numeric', 'min:0', 'max:100'],
             'keputusan' => ['required', 'in:selesai,revisi'],

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Akademik;
 
+use App\Http\Controllers\Concerns\MembatasiCakupanProdi;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Akademik\MataKuliahRequest;
 use App\Models\Kurikulum;
@@ -11,10 +12,13 @@ use Illuminate\Validation\Rule;
 
 class MataKuliahController extends Controller
 {
+    use MembatasiCakupanProdi;
+
     public function index()
     {
         return view('akademik.mata-kuliah.index', [
-            'mataKuliah' => MataKuliah::with(['kurikulum.programStudi', 'prasyarat'])
+            'mataKuliah' => $this->batasiProdiRelasi(MataKuliah::query(), 'kurikulum')
+                ->with(['kurikulum.programStudi', 'prasyarat'])
                 ->when(request('kurikulum_id'), fn ($q, $id) => $q->where('kurikulum_id', $id))
                 ->when(request('cari'), fn ($q, $cari) => $q->where(fn ($w) => $w
                     ->where('nama', 'ilike', "%{$cari}%")
@@ -23,12 +27,19 @@ class MataKuliahController extends Controller
                 ->orderBy('kode')
                 ->paginate(30)
                 ->withQueryString(),
-            'kurikulum' => Kurikulum::with('programStudi')->where('is_aktif', true)->get(),
+            'kurikulum' => $this->batasiProdi(Kurikulum::query())
+                ->with('programStudi')->where('is_aktif', true)->get(),
         ]);
+    }
+
+    private function pastikanBolehKurikulum(int $kurikulumId): void
+    {
+        $this->pastikanBolehProdi((int) Kurikulum::findOrFail($kurikulumId)->program_studi_id);
     }
 
     public function store(MataKuliahRequest $request)
     {
+        $this->pastikanBolehKurikulum((int) $request->input('kurikulum_id'));
         MataKuliah::create($request->validated());
 
         return back()->with('sukses', 'Mata kuliah berhasil ditambahkan.');
@@ -36,6 +47,7 @@ class MataKuliahController extends Controller
 
     public function update(MataKuliahRequest $request, MataKuliah $mataKuliah)
     {
+        $this->pastikanBolehKurikulum($mataKuliah->kurikulum_id);
         $mataKuliah->update($request->validated());
 
         return back()->with('sukses', 'Mata kuliah berhasil diperbarui.');
@@ -43,6 +55,8 @@ class MataKuliahController extends Controller
 
     public function destroy(MataKuliah $mataKuliah)
     {
+        $this->pastikanBolehKurikulum($mataKuliah->kurikulum_id);
+
         if ($mataKuliah->kelasKuliah()->exists()) {
             return back()->with('gagal', 'Mata kuliah tidak bisa dihapus karena sudah pernah dibuka kelasnya. Nonaktifkan saja.');
         }
@@ -54,6 +68,8 @@ class MataKuliahController extends Controller
 
     public function tambahPrasyarat(Request $request, MataKuliah $mataKuliah)
     {
+        $this->pastikanBolehKurikulum($mataKuliah->kurikulum_id);
+
         $data = $request->validate([
             'prasyarat_id' => ['required', 'exists:mata_kuliah,id', Rule::notIn([$mataKuliah->id])],
             'jenis' => ['required', Rule::in(['lulus', 'pernah_ambil', 'bersamaan'])],
@@ -80,6 +96,7 @@ class MataKuliahController extends Controller
 
     public function hapusPrasyarat(MataKuliah $mataKuliah, MataKuliah $prasyarat)
     {
+        $this->pastikanBolehKurikulum($mataKuliah->kurikulum_id);
         $mataKuliah->prasyarat()->detach($prasyarat->id);
 
         return back()->with('sukses', 'Prasyarat berhasil dihapus.');
