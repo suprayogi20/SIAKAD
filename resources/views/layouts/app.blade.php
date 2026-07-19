@@ -30,6 +30,7 @@
             ['Jadwal Kuliah', 'kalender', 'jadwal.index', 'jadwal.*'],
             ['Nilai & Transkrip', 'topi', 'khs.index', 'khs.*'],
             ['Absensi & Kartu Ujian', 'centang', 'absensi.index', 'absensi.*'],
+            ['Tugas Akhir', 'topi', 'tugas-akhir.index', 'tugas-akhir.*'],
             ['Pembayaran SPP', 'kartu', 'tagihan-saya.index', 'tagihan-saya.*'],
         ]];
     }
@@ -42,6 +43,9 @@
     }
     if ($user->can('krs.setujui') && $user->dosen) {
         $pengajaran[] = ['Perwalian', 'orang', 'perwalian.index', 'perwalian.*'];
+    }
+    if ($user->can('nilai.input') && $user->dosen) {
+        $pengajaran[] = ['Bimbingan TA', 'topi', 'bimbingan.index', 'bimbingan.*'];
     }
     if ($pengajaran) $menu[] = ['Perkuliahan', $pengajaran];
 
@@ -68,6 +72,12 @@
     if ($user->can('kelas.kelola')) {
         $akademikAdmin[] = ['Kelas & Jadwal', 'kalender', 'akademik.kelas.index', 'akademik.kelas.*'];
         $akademikAdmin[] = ['Beban Dosen', 'centang', 'akademik.beban-dosen', 'akademik.beban-dosen'];
+    }
+    if ($user->can('ta.kelola')) {
+        $akademikAdmin[] = ['Tugas Akhir', 'topi', 'akademik.ta.index', 'akademik.ta.*'];
+    }
+    if ($user->can('yudisium.kelola')) {
+        $akademikAdmin[] = ['Yudisium & Wisuda', 'topi', 'akademik.yudisium.index', 'akademik.yudisium.*'];
     }
     if ($akademikAdmin) $menu[] = ['Akademik', $akademikAdmin];
 

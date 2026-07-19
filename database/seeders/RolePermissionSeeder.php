@@ -37,6 +37,8 @@ class RolePermissionSeeder extends Seeder
             'keuangan.lihat', 'keuangan.kelola',
             // Pelaporan PDDIKTI
             'feeder.sinkron',
+            // Tugas akhir & kelulusan
+            'ta.kelola', 'yudisium.kelola',
             // Laporan & sistem
             'laporan.akademik',
             'user.kelola',
@@ -56,6 +58,7 @@ class RolePermissionSeeder extends Seeder
                 'kelas.lihat', 'kelas.kelola',
                 'krs.kelola',
                 'nilai.lihat-semua', 'nilai.kunci', 'nilai.setujui-perubahan',
+                'ta.kelola', 'yudisium.kelola',
                 'laporan.akademik',
             ],
             'kaprodi' => [
@@ -64,6 +67,7 @@ class RolePermissionSeeder extends Seeder
                 'mahasiswa.lihat',
                 'kelas.lihat', 'kelas.kelola',
                 'nilai.lihat-semua',
+                'ta.kelola',
                 'laporan.akademik',
             ],
             'dosen' => [

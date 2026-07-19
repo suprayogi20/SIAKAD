@@ -8,6 +8,9 @@ use App\Http\Controllers\Akademik\KelasKuliahController;
 use App\Http\Controllers\Akademik\KurikulumController;
 use App\Http\Controllers\Akademik\MahasiswaController;
 use App\Http\Controllers\Akademik\MataKuliahController;
+use App\Http\Controllers\Akademik\TugasAkhirController;
+use App\Http\Controllers\Akademik\YudisiumController;
+use App\Http\Controllers\Dosen\BimbinganController;
 use App\Http\Controllers\Dosen\JadwalMengajarController;
 use App\Http\Controllers\Dosen\NilaiKelasController;
 use App\Http\Controllers\Dosen\PerwalianController;
@@ -19,6 +22,7 @@ use App\Http\Controllers\Mahasiswa\JadwalController;
 use App\Http\Controllers\Mahasiswa\KhsController;
 use App\Http\Controllers\Mahasiswa\KrsController;
 use App\Http\Controllers\Mahasiswa\TagihanSayaController;
+use App\Http\Controllers\Mahasiswa\TugasAkhirSayaController;
 use App\Http\Controllers\Master\DosenController;
 use App\Http\Controllers\Master\FakultasController;
 use App\Http\Controllers\Master\GedungController;
@@ -54,6 +58,29 @@ Route::middleware('auth')->group(function () {
         Route::get('jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
         Route::get('tagihan-saya', [TagihanSayaController::class, 'index'])->name('tagihan-saya.index');
         Route::get('absensi', [AbsensiController::class, 'index'])->name('absensi.index');
+        Route::get('tugas-akhir', [TugasAkhirSayaController::class, 'index'])->name('tugas-akhir.index');
+        Route::post('tugas-akhir', [TugasAkhirSayaController::class, 'store'])->name('tugas-akhir.store');
+        Route::post('tugas-akhir/bimbingan', [TugasAkhirSayaController::class, 'catatBimbingan'])->name('tugas-akhir.bimbingan');
+    });
+
+    // Bimbingan TA — dosen pembimbing
+    Route::middleware('permission:nilai.input')->group(function () {
+        Route::get('bimbingan', [BimbinganController::class, 'index'])->name('bimbingan.index');
+        Route::patch('bimbingan/log/{log}/validasi', [BimbinganController::class, 'validasi'])->name('bimbingan.validasi');
+    });
+
+    // Kelola TA & yudisium — BAAK/kaprodi
+    Route::middleware('permission:ta.kelola')->prefix('akademik')->name('akademik.')->group(function () {
+        Route::get('tugas-akhir', [TugasAkhirController::class, 'index'])->name('ta.index');
+        Route::patch('tugas-akhir/{ta}/setujui', [TugasAkhirController::class, 'setujui'])->name('ta.setujui');
+        Route::patch('tugas-akhir/{ta}/sidang', [TugasAkhirController::class, 'jadwalkanSidang'])->name('ta.sidang');
+        Route::patch('tugas-akhir/{ta}/hasil', [TugasAkhirController::class, 'hasilSidang'])->name('ta.hasil');
+    });
+    Route::middleware('permission:yudisium.kelola')->prefix('akademik')->name('akademik.')->group(function () {
+        Route::get('yudisium', [YudisiumController::class, 'index'])->name('yudisium.index');
+        Route::post('yudisium/usulkan/{mahasiswa}', [YudisiumController::class, 'usulkan'])->name('yudisium.usulkan');
+        Route::patch('yudisium/{yudisium}/tetapkan', [YudisiumController::class, 'tetapkan'])->name('yudisium.tetapkan');
+        Route::patch('yudisium/{yudisium}/wisuda', [YudisiumController::class, 'wisuda'])->name('yudisium.wisuda');
     });
 
     // Presensi & BAP — dosen pengampu
