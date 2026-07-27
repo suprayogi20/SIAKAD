@@ -136,21 +136,25 @@
                 @endforeach
             @endforeach
         </nav>
-        <div style="margin-top: auto; padding-top: 14px; border-top: 1px solid #EEECE4;">
-            <div style="display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; margin-bottom: 6px;">
-                <span style="width: 32px; height: 32px; border-radius: 50%; background: #1A4F8A; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none;">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                <div style="flex: 1; min-width: 0;">
-                    <div style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $user->name }}</div>
-                    <div style="font-size: 11px; color: #5B6B7E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $user->username ?? $user->email }}</div>
-                </div>
+        <div style="margin-top: auto; padding-top: 14px; position: relative;">
+            {{-- fade halus di atas kartu akun, penanda area nav bisa di-scroll --}}
+            <div style="position: absolute; top: -14px; left: 0; right: 0; height: 14px; background: linear-gradient(to bottom, transparent, #fff); pointer-events: none;"></div>
+            <div style="background: #FAFAF7; border: 1px solid #EEECE4; border-radius: 12px; padding: 12px;">
+                <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 4px; margin-bottom: 10px; text-decoration: none;">
+                    <span style="width: 34px; height: 34px; border-radius: 50%; background: #1A4F8A; color: #fff; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; flex: none;">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-size: 13px; font-weight: 600; color: #0E1F33; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $user->name }}</div>
+                        <div style="font-size: 11px; color: #8594A6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $user->username ?? $user->email }}</div>
+                    </div>
+                </a>
+                <form method="post" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px; font-size: 12.5px; font-weight: 600; color: #5B6B7E; background: #fff; border: 1px solid #E4E2DB; border-radius: 8px; cursor: pointer;" onmouseover="this.style.borderColor='#C0392B';this.style.color='#C0392B'" onmouseout="this.style.borderColor='#E4E2DB';this.style.color='#5B6B7E'">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                        Keluar
+                    </button>
+                </form>
             </div>
-            <form method="post" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; font-size: 12.5px; font-weight: 600; color: #5B6B7E; background: #fff; border: 1px solid #E4E2DB; border-radius: 8px; cursor: pointer;" onmouseover="this.style.borderColor='#C0392B';this.style.color='#C0392B'" onmouseout="this.style.borderColor='#E4E2DB';this.style.color='#5B6B7E'">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-                    Keluar
-                </button>
-            </form>
         </div>
     </aside>
 
