@@ -33,6 +33,12 @@
         .wajib { color: #C0392B; }
 
         /* buttons */
+        .btn-primary, .btn-secondary, .btn-danger, .btn-ubah, .btn-hapus, .btn-keluar {
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .08s ease, box-shadow .15s ease;
+        }
+        .btn-primary:active, .btn-secondary:active, .btn-danger:active, .btn-ubah:active, .btn-hapus:active, .btn-keluar:active {
+            transform: scale(.97);
+        }
         .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 13.5px; border: none; cursor: pointer; background: #1A4F8A; color: #fff; }
         .btn-primary:hover { background: #133D6D; }
         .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 8px; font-weight: 600; font-size: 13.5px; background: #fff; color: #0E1F33; border: 1px solid #E4E2DB; cursor: pointer; }
@@ -43,6 +49,12 @@
         .btn-ubah:hover { background: #dbe6f4; }
         .btn-hapus { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #C0392B; background: transparent; border: none; padding: 6px 11px; border-radius: 6px; cursor: pointer; }
         .btn-hapus:hover { background: #FCE7E4; }
+
+        /* kartu akun sidebar */
+        .akun-kartu { background: #fff; border: 1px solid #EEECE4; border-radius: 14px; padding: 10px; box-shadow: 0 1px 2px rgba(14,31,51,.05); }
+        .akun-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #1A4F8A, #2F6BB3); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; box-shadow: 0 2px 6px rgba(26,79,138,.3); }
+        .btn-keluar { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px; font-size: 12.5px; font-weight: 600; color: #5B6B7E; background: #FAFAF7; border: 1px solid transparent; border-radius: 9px; cursor: pointer; }
+        .btn-keluar:hover { background: #FCE7E4; color: #C0392B; border-color: #F3C9C3; }
 
         /* pill / badge */
         .pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; }
