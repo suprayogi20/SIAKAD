@@ -39,6 +39,10 @@ class RolePermissionSeeder extends Seeder
             'feeder.sinkron',
             // Tugas akhir & kelulusan
             'ta.kelola', 'yudisium.kelola',
+            // EDOM (evaluasi dosen oleh mahasiswa)
+            'edom.kelola',
+            // Pengumuman
+            'pengumuman.kelola',
             // Laporan & sistem
             'laporan.akademik',
             'dashboard.eksekutif',
@@ -61,6 +65,8 @@ class RolePermissionSeeder extends Seeder
                 'nilai.lihat-semua', 'nilai.kunci', 'nilai.setujui-perubahan',
                 'ta.kelola', 'yudisium.kelola',
                 'laporan.akademik',
+                'edom.kelola',
+                'pengumuman.kelola',
             ],
             'kaprodi' => [
                 'master.lihat',

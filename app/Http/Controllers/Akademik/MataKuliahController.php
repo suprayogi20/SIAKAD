@@ -16,19 +16,32 @@ class MataKuliahController extends Controller
 
     public function index()
     {
-        return view('akademik.mata-kuliah.index', [
-            'mataKuliah' => $this->batasiProdiRelasi(MataKuliah::query(), 'kurikulum')
+        $kurikulum = $this->batasiProdi(Kurikulum::query())
+            ->with('programStudi')->where('is_aktif', true)
+            ->orderBy('program_studi_id')->orderByDesc('tahun_mulai')
+            ->get();
+
+        // Tidak ada opsi "semua kurikulum" — selalu tampilkan satu kurikulum
+        // spesifik, default ke yang pertama dalam cakupan pengguna.
+        $kurikulumId = (int) (request('kurikulum_id') ?: $kurikulum->first()?->id);
+
+        $mataKuliahPerSemester = $kurikulumId
+            ? $this->batasiProdiRelasi(MataKuliah::query(), 'kurikulum')
                 ->with(['kurikulum.programStudi', 'prasyarat'])
-                ->when(request('kurikulum_id'), fn ($q, $id) => $q->where('kurikulum_id', $id))
+                ->where('kurikulum_id', $kurikulumId)
                 ->when(request('cari'), fn ($q, $cari) => $q->where(fn ($w) => $w
                     ->where('nama', 'ilike', "%{$cari}%")
                     ->orWhere('kode', 'ilike', "%{$cari}%")))
                 ->orderBy('semester_paket')
                 ->orderBy('kode')
-                ->paginate(30)
-                ->withQueryString(),
-            'kurikulum' => $this->batasiProdi(Kurikulum::query())
-                ->with('programStudi')->where('is_aktif', true)->get(),
+                ->get()
+                ->groupBy('semester_paket')
+            : collect();
+
+        return view('akademik.mata-kuliah.index', [
+            'mataKuliahPerSemester' => $mataKuliahPerSemester,
+            'kurikulum' => $kurikulum,
+            'kurikulumId' => $kurikulumId,
         ]);
     }
 

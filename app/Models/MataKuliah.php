@@ -50,4 +50,14 @@ class MataKuliah extends Model
     {
         return $this->hasMany(KelasKuliah::class);
     }
+
+    public function cpmk(): HasMany
+    {
+        return $this->hasMany(Cpmk::class);
+    }
+
+    public function rps(): HasMany
+    {
+        return $this->hasMany(RpsPertemuan::class)->orderBy('pertemuan_ke');
+    }
 }

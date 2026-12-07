@@ -6,6 +6,7 @@ use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Peserta kelas + nilai akhir. Kolom nilai_* hanya boleh ditulis oleh
@@ -47,6 +48,11 @@ class KrsDetail extends Model
     public function presensi(): HasMany
     {
         return $this->hasMany(Presensi::class);
+    }
+
+    public function edomPengisian(): HasOne
+    {
+        return $this->hasOne(EdomPengisian::class);
     }
 
     /**

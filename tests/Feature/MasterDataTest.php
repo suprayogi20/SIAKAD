@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Dosen;
 use App\Models\Fakultas;
 use App\Models\Gedung;
+use App\Models\Kurikulum;
 use App\Models\Mahasiswa;
 use App\Models\Periode;
 use App\Models\ProgramStudi;
@@ -79,6 +80,66 @@ class MasterDataTest extends TestCase
         $this->assertDatabaseHas('fakultas', ['id' => $fakultas->id, 'deleted_at' => null]);
     }
 
+    public function test_fakultas_bisa_simpan_detail_kelembagaan(): void
+    {
+        $this->actingAs($this->baak)->post(route('master.fakultas.store'), [
+            'kode' => 'FEBS', 'nama' => 'Fakultas Ekonomi dan Bisnis Syariah',
+            'tahun_berdiri' => 2015, 'email' => 'febs@tazkia.ac.id',
+            'gedung' => 'Gedung B', 'keterangan' => 'Fakultas induk ekonomi syariah.',
+        ])->assertSessionHas('sukses');
+
+        $this->assertDatabaseHas('fakultas', [
+            'kode' => 'FEBS', 'tahun_berdiri' => 2015, 'email' => 'febs@tazkia.ac.id', 'gedung' => 'Gedung B',
+        ]);
+    }
+
+    public function test_index_fakultas_menampilkan_kpi_dekan_dan_filter(): void
+    {
+        $febs = Fakultas::create(['kode' => 'FEBS', 'nama' => 'Fakultas Ekonomi dan Bisnis Syariah', 'tahun_berdiri' => 2015]);
+        $fst = Fakultas::create(['kode' => 'FST', 'nama' => 'Fakultas Sains dan Teknologi', 'is_aktif' => false]);
+
+        $prodiFebs = ProgramStudi::create([
+            'fakultas_id' => $febs->id, 'kode_pddikti' => '60202', 'nama' => 'Ekonomi Syariah', 'jenjang' => 'S1',
+        ]);
+        ProgramStudi::create([
+            'fakultas_id' => $fst->id, 'kode_pddikti' => '55201', 'nama' => 'Teknik Informatika', 'jenjang' => 'S1',
+        ]);
+
+        Dosen::create([
+            'nama' => 'Ahmad Fauzan', 'jenis_kelamin' => 'L', 'program_studi_id' => $prodiFebs->id,
+            'status_kepegawaian' => 'tetap', 'is_aktif' => true,
+        ]);
+        $kurikulum = Kurikulum::create(['program_studi_id' => $prodiFebs->id, 'kode' => 'K2024', 'nama' => 'K2024', 'tahun_mulai' => 2024, 'sks_lulus' => 144]);
+        Mahasiswa::create([
+            'nim' => '24602010001', 'nama' => 'Siti', 'jenis_kelamin' => 'P',
+            'tanggal_lahir' => '2006-01-01', 'nama_ibu' => 'Ibu',
+            'program_studi_id' => $prodiFebs->id, 'kurikulum_id' => $kurikulum->id, 'angkatan' => 2024,
+            'tanggal_masuk' => '2024-09-01', 'status' => 'aktif',
+        ]);
+
+        $dekanAkun = User::factory()->create(['fakultas_id' => $febs->id, 'name' => 'Dr. Ahmad Fauzan, M.E.']);
+        $dekanAkun->assignRole('dekan');
+
+        $this->actingAs($this->baak)->get(route('master.fakultas.index'))
+            ->assertOk()
+            ->assertSee('Total Fakultas')
+            ->assertSee('Fakultas Ekonomi dan Bisnis Syariah')
+            ->assertSee('Dr. Ahmad Fauzan, M.E.') // dekan asli dari RBAC, bukan teks bebas
+            ->assertSee('Komposisi Mahasiswa');
+
+        // Catatan: panel "Komposisi Mahasiswa" sengaja tidak ikut ter-filter (selalu tampilkan semua fakultas),
+        // jadi verifikasi filter di sini lewat teks ringkasan tabel, bukan assertDontSee nama fakultas.
+        $this->actingAs($this->baak)->get(route('master.fakultas.index', ['status' => 'nonaktif']))
+            ->assertOk()
+            ->assertSee('Fakultas Sains dan Teknologi')
+            ->assertSee('Menampilkan 1–1 dari 1 data');
+
+        $this->actingAs($this->baak)->get(route('master.fakultas.index', ['cari' => 'FEBS']))
+            ->assertOk()
+            ->assertSee('Fakultas Ekonomi dan Bisnis Syariah')
+            ->assertSee('Menampilkan 1–1 dari 1 data');
+    }
+
     public function test_baak_bisa_tambah_program_studi(): void
     {
         $fakultas = Fakultas::create(['kode' => 'FEB', 'nama' => 'Ekonomi']);
@@ -92,6 +153,68 @@ class MasterDataTest extends TestCase
             ])->assertSessionHas('sukses');
 
         $this->assertDatabaseHas('program_studi', ['kode_pddikti' => '61201']);
+    }
+
+    public function test_program_studi_bisa_simpan_visi(): void
+    {
+        $fakultas = Fakultas::create(['kode' => 'FEB', 'nama' => 'Ekonomi']);
+
+        $this->actingAs($this->baak)->post(route('master.program-studi.store'), [
+            'fakultas_id' => $fakultas->id, 'kode_pddikti' => '61201',
+            'nama' => 'Manajemen', 'jenjang' => 'S1', 'visi' => 'Menjadi prodi unggul se-ASEAN.',
+        ])->assertSessionHas('sukses');
+
+        $this->assertDatabaseHas('program_studi', ['kode_pddikti' => '61201', 'visi' => 'Menjadi prodi unggul se-ASEAN.']);
+    }
+
+    public function test_index_program_studi_menampilkan_kpi_dan_filter(): void
+    {
+        $fakultas = Fakultas::create(['kode' => 'FEB', 'nama' => 'Ekonomi']);
+        $prodiUnggul = ProgramStudi::create([
+            'fakultas_id' => $fakultas->id, 'kode_pddikti' => '61201', 'nama' => 'Manajemen Bisnis Syariah',
+            'jenjang' => 'S1', 'akreditasi' => 'Unggul',
+        ]);
+        ProgramStudi::create([
+            'fakultas_id' => $fakultas->id, 'kode_pddikti' => '55201', 'nama' => 'Teknik Informatika', 'jenjang' => 'S1',
+        ]);
+
+        $kaprodiAkun = User::factory()->create(['program_studi_id' => $prodiUnggul->id]);
+        $kaprodiAkun->assignRole('kaprodi');
+
+        $response = $this->actingAs($this->baak)->get(route('master.program-studi.index'))
+            ->assertOk()
+            ->assertSee('Total Program Studi')
+            ->assertSee('Manajemen Bisnis Syariah')
+            ->assertSee($kaprodiAkun->name) // kaprodi asli tampil, bukan teks bebas
+            ->assertSee('1 program studi belum memiliki data akreditasi');
+
+        $response->assertSeeInOrder(['Total Program Studi', '2']);
+
+        $this->actingAs($this->baak)->get(route('master.program-studi.index', ['akreditasi' => 'kosong']))
+            ->assertOk()
+            ->assertSee('Teknik Informatika')
+            ->assertDontSee('Manajemen Bisnis Syariah');
+
+        $this->actingAs($this->baak)->get(route('master.program-studi.index', ['cari' => 'Manajemen']))
+            ->assertOk()
+            ->assertSee('Manajemen Bisnis Syariah')
+            ->assertDontSee('Teknik Informatika');
+    }
+
+    public function test_hapus_program_studi_dengan_mahasiswa_ditolak(): void
+    {
+        $fakultas = Fakultas::create(['kode' => 'FEB', 'nama' => 'Ekonomi']);
+        $prodi = ProgramStudi::create(['fakultas_id' => $fakultas->id, 'kode_pddikti' => '61201', 'nama' => 'Manajemen', 'jenjang' => 'S1']);
+        $kurikulum = Kurikulum::create(['program_studi_id' => $prodi->id, 'kode' => 'K2024', 'nama' => 'K2024', 'tahun_mulai' => 2024, 'sks_lulus' => 144]);
+        Mahasiswa::create([
+            'nim' => '24612010001', 'nama' => 'Siti', 'jenis_kelamin' => 'P',
+            'tanggal_lahir' => '2006-01-01', 'nama_ibu' => 'Ibu',
+            'program_studi_id' => $prodi->id, 'kurikulum_id' => $kurikulum->id,
+            'angkatan' => 2024, 'tanggal_masuk' => '2024-09-01',
+        ]);
+
+        $this->actingAs($this->baak)->delete(route('master.program-studi.destroy', $prodi))->assertSessionHas('gagal');
+        $this->assertDatabaseHas('program_studi', ['id' => $prodi->id, 'deleted_at' => null]);
     }
 
     public function test_periode_kode_salah_format_ditolak(): void

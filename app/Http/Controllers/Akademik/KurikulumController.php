@@ -16,7 +16,7 @@ class KurikulumController extends Controller
         return view('akademik.kurikulum.index', [
             'kurikulum' => $this->batasiProdi(Kurikulum::query())
                 ->with('programStudi')
-                ->withCount('mataKuliah')
+                ->withCount(['mataKuliah', 'cpl'])
                 ->when(request('program_studi_id'), fn ($q, $id) => $q->where('program_studi_id', $id))
                 ->orderByDesc('tahun_mulai')
                 ->paginate(20)

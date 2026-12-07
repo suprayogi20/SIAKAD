@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\KelasKuliah;
 use App\Models\NilaiKomponen;
 use App\Models\Periode;
+use App\Notifications\NilaiTerbit;
 use App\Services\NilaiException;
 use App\Services\NilaiService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\Rule;
 
 class NilaiKelasController extends Controller
 {
@@ -49,7 +52,7 @@ class NilaiKelasController extends Controller
     {
         $this->pastikanPengampu($request, $kelas);
 
-        $kelas->load(['mataKuliah', 'komponenNilai', 'periode']);
+        $kelas->load(['mataKuliah.cpmk', 'komponenNilai', 'periode']);
 
         $peserta = $kelas->peserta()->where('status', 'aktif')
             ->with(['krs.mahasiswa', 'nilaiKomponen'])
@@ -72,7 +75,8 @@ class NilaiKelasController extends Controller
             'komponen' => ['required', 'array', 'min:1', 'max:10'],
             'komponen.*.nama' => ['required', 'string', 'max:50'],
             'komponen.*.bobot' => ['required', 'numeric', 'min:1', 'max:100'],
-        ], [], ['komponen.*.nama' => 'nama komponen', 'komponen.*.bobot' => 'bobot']);
+            'komponen.*.cpmk_id' => ['nullable', Rule::exists('cpmk', 'id')->where('mata_kuliah_id', $kelas->mata_kuliah_id)],
+        ], [], ['komponen.*.nama' => 'nama komponen', 'komponen.*.bobot' => 'bobot', 'komponen.*.cpmk_id' => 'CPMK']);
 
         try {
             $this->nilaiService->simpanKomponen($kelas, $data['komponen']);
@@ -131,6 +135,11 @@ class NilaiKelasController extends Controller
         } catch (NilaiException $e) {
             return back()->with('gagal', $e->getMessage());
         }
+
+        $penerima = $kelas->peserta()->where('status', 'aktif')
+            ->with('krs.mahasiswa.user')->get()
+            ->pluck('krs.mahasiswa.user')->filter();
+        Notification::send($penerima, new NilaiTerbit($kelas));
 
         return back()->with('sukses', "Nilai akhir {$jumlah} mahasiswa dihitung & dipublikasikan.");
     }

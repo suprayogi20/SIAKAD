@@ -9,6 +9,7 @@
 @section('content')
     <x-page-header kicker="Pengajaran · {{ $kelas->periode->kode }}" :title="$kelas->mataKuliah->nama" em="{{ $kelas->nama }}">
         <a href="{{ route('nilai.index') }}" class="btn-secondary">← Kelas Saya</a>
+        <a href="{{ route('akademik.mata-kuliah.rps-cetak', $kelas->mataKuliah) }}" class="btn-secondary" target="_blank">Lihat RPS</a>
         @unless ($terkunci)
             <form method="post" action="{{ route('nilai.publikasi', $kelas) }}"
                   onsubmit="return confirm('Hitung nilai akhir seluruh peserta dan publikasikan ke mahasiswa?')">
@@ -20,6 +21,17 @@
 
     @if ($terkunci)
         <div class="flash flash-gagal"><span class="ikon">!</span><span style="flex: 1;">Nilai kelas ini sudah dikunci BAAK — perubahan hanya lewat berita acara perubahan nilai.</span></div>
+    @endif
+
+    @if ($kelas->mataKuliah->cpmk->isNotEmpty())
+        <div class="card" style="padding: 16px 20px; margin-bottom: 20px;">
+            <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #5B6B7E; margin-bottom: 10px;">CPMK Mata Kuliah Ini</div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                @foreach ($kelas->mataKuliah->cpmk as $cpmk)
+                    <div style="font-size: 12.5px;"><span class="pill pill-info mono">{{ $cpmk->kode }}</span> {{ $cpmk->deskripsi }}</div>
+                @endforeach
+            </div>
+        </div>
     @endif
 
     @unless ($lulusGagal)
@@ -36,6 +48,12 @@
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <input name="komponen[{{ $i }}][nama]" value="{{ $komponen->nama }}" class="fld" style="flex: 2;" placeholder="Nama komponen" required @if($terkunci) disabled @endif>
                             <input name="komponen[{{ $i }}][bobot]" value="{{ rtrim(rtrim(number_format($komponen->bobot, 2), '0'), '.') }}" type="number" step="0.5" min="1" max="100" class="fld" style="flex: 1;" placeholder="Bobot %" required @if($terkunci) disabled @endif>
+                            <select name="komponen[{{ $i }}][cpmk_id]" class="fld" style="flex: 1.2;" @if($terkunci) disabled @endif>
+                                <option value="">CPMK — tidak diukur</option>
+                                @foreach ($kelas->mataKuliah->cpmk as $cpmk)
+                                    <option value="{{ $cpmk->id }}" @selected($komponen->cpmk_id === $cpmk->id)>{{ $cpmk->kode }}</option>
+                                @endforeach
+                            </select>
                             @unless($terkunci)<button type="button" class="btn-hapus" onclick="this.parentElement.remove()">×</button>@endunless
                         </div>
                     @empty
@@ -43,6 +61,12 @@
                             <div style="display: flex; gap: 10px; align-items: center;">
                                 <input name="komponen[{{ $i }}][nama]" value="{{ $nama }}" class="fld" style="flex: 2;" required>
                                 <input name="komponen[{{ $i }}][bobot]" value="{{ $bobot }}" type="number" step="0.5" min="1" max="100" class="fld" style="flex: 1;" required>
+                                <select name="komponen[{{ $i }}][cpmk_id]" class="fld" style="flex: 1.2;">
+                                    <option value="">CPMK — tidak diukur</option>
+                                    @foreach ($kelas->mataKuliah->cpmk as $cpmk)
+                                        <option value="{{ $cpmk->id }}">{{ $cpmk->kode }}</option>
+                                    @endforeach
+                                </select>
                                 <button type="button" class="btn-hapus" onclick="this.parentElement.remove()">×</button>
                             </div>
                         @endforeach
@@ -133,13 +157,17 @@
 
 @push('scripts')
 <script>
+const cpmkTersedia = @json($kelas->mataKuliah->cpmk->map(fn ($c) => ['id' => $c->id, 'kode' => $c->kode]));
+
 function tambahKomponen() {
     const wadah = document.getElementById('baris-komponen');
     const indeks = Date.now();
+    const opsiCpmk = cpmkTersedia.map(c => '<option value="' + c.id + '">' + c.kode + '</option>').join('');
     const baris = document.createElement('div');
     baris.style.cssText = 'display:flex;gap:10px;align-items:center;';
     baris.innerHTML = '<input name="komponen[' + indeks + '][nama]" class="fld" style="flex:2;" placeholder="Nama komponen" required>' +
         '<input name="komponen[' + indeks + '][bobot]" type="number" step="0.5" min="1" max="100" class="fld" style="flex:1;" placeholder="Bobot %" required>' +
+        '<select name="komponen[' + indeks + '][cpmk_id]" class="fld" style="flex:1.2;"><option value="">CPMK — tidak diukur</option>' + opsiCpmk + '</select>' +
         '<button type="button" class="btn-hapus" onclick="this.parentElement.remove()">×</button>';
     wadah.appendChild(baris);
 }

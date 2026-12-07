@@ -93,6 +93,8 @@
         .modal-card { width: 100%; max-width: 600px; background: #fff; border-radius: 14px; box-shadow: 0 40px 90px -30px rgba(11,42,77,.6); animation: v4fade .25s ease; }
         .modal-grid { padding: 20px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
         .col-penuh { grid-column: 1 / -1; }
+
+        #notif-dropdown.terbuka { display: block !important; }
     </style>
     @stack('styles')
 </head>
@@ -149,6 +151,12 @@ document.addEventListener('click', function (e) {
         modal.querySelector('form').action = hapusBtn.dataset.hapus;
         modal.querySelector('[data-nama]').textContent = hapusBtn.dataset.nama || 'data ini';
         modal.classList.add('terbuka');
+    }
+
+    // Klik di luar dropdown notifikasi menutupnya
+    const dropdown = document.getElementById('notif-dropdown');
+    if (dropdown && dropdown.classList.contains('terbuka') && ! e.target.closest('#notif-dropdown') && ! e.target.closest('#notif-bell')) {
+        dropdown.classList.remove('terbuka');
     }
 });
 

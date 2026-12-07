@@ -22,19 +22,27 @@ class PresensiController extends Controller
         );
     }
 
-    /** Daftar pertemuan (BAP) satu kelas. */
+    /** Daftar pertemuan (BAP) satu kelas — realisasi ditandingkan ke rencana RPS mata kuliah. */
     public function index(Request $request, KelasKuliah $kelas)
     {
         $this->pastikanPengampu($request, $kelas);
 
-        $kelas->load(['mataKuliah', 'periode']);
+        $kelas->load(['mataKuliah.rps', 'periode']);
+
+        $pertemuan = $kelas->pertemuan()->withCount([
+            'presensi as hadir' => fn ($q) => $q->where('status', 'hadir'),
+            'presensi as total_presensi',
+        ])->orderBy('pertemuan_ke')->get();
+
+        $rpsPerMinggu = $kelas->mataKuliah->rps->keyBy('pertemuan_ke');
+        $pertemuanBerikutnya = $pertemuan->count() + 1;
 
         return view('presensi.index', [
             'kelas' => $kelas,
-            'pertemuan' => $kelas->pertemuan()->withCount([
-                'presensi as hadir' => fn ($q) => $q->where('status', 'hadir'),
-                'presensi as total_presensi',
-            ])->orderBy('pertemuan_ke')->get(),
+            'pertemuan' => $pertemuan,
+            'rpsPerMinggu' => $rpsPerMinggu,
+            'rpsBerikutnya' => $rpsPerMinggu->get($pertemuanBerikutnya),
+            'pertemuanBerikutnya' => $pertemuanBerikutnya,
             'jumlahPeserta' => $kelas->peserta()->where('status', 'aktif')->count(),
         ]);
     }
@@ -78,6 +86,7 @@ class PresensiController extends Controller
         return view('presensi.show', [
             'kelas' => $kelas,
             'pertemuan' => $pertemuan,
+            'rps' => $kelas->mataKuliah->rps()->where('pertemuan_ke', $pertemuan->pertemuan_ke)->first(),
             'peserta' => $kelas->peserta()->where('status', 'aktif')
                 ->with(['krs.mahasiswa', 'presensi' => fn ($q) => $q->where('pertemuan_id', $pertemuan->id)])
                 ->get()

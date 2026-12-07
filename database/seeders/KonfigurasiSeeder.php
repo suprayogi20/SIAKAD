@@ -44,6 +44,7 @@ class KonfigurasiSeeder extends Seeder
             ['key' => 'ipk_minimal_lulus', 'value' => json_encode(['S1' => 2.00, 'D3' => 2.00, 'D4' => 2.00, 'S2' => 3.00, 'S3' => 3.00]), 'deskripsi' => 'Sesuai Permendikbudristek 53/2023'],
             ['key' => 'krs_wajib_persetujuan_pa', 'value' => json_encode(true), 'deskripsi' => 'KRS harus disetujui dosen PA sebelum final'],
             ['key' => 'krs_blokir_jika_belum_lunas', 'value' => json_encode(true), 'deskripsi' => 'Aktif setelah modul keuangan (Fase 2)'],
+            ['key' => 'target_ketercapaian_cpl', 'value' => json_encode(70), 'deskripsi' => 'Ambang skor ketercapaian CPL (%) untuk dashboard OBE'],
         ];
         foreach ($pengaturan as $p) {
             DB::table('pengaturan')->insert($p + ['created_at' => $now, 'updated_at' => $now]);

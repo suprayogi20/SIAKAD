@@ -29,4 +29,9 @@ class KomponenNilai extends Model
     {
         return $this->hasMany(NilaiKomponen::class);
     }
+
+    public function cpmk(): BelongsTo
+    {
+        return $this->belongsTo(Cpmk::class);
+    }
 }

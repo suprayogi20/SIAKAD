@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Akademik\AkreditasiController;
+use App\Http\Controllers\Akademik\CapaianController;
+use App\Http\Controllers\Akademik\CplController;
+use App\Http\Controllers\Akademik\CpmkController;
 use App\Http\Controllers\Akademik\DokumenController;
 use App\Http\Controllers\Akademik\ImporMahasiswaController;
 use App\Http\Controllers\Akademik\JadwalUjianController;
@@ -9,30 +13,42 @@ use App\Http\Controllers\Akademik\KelasKuliahController;
 use App\Http\Controllers\Akademik\KurikulumController;
 use App\Http\Controllers\Akademik\MahasiswaController;
 use App\Http\Controllers\Akademik\MataKuliahController;
+use App\Http\Controllers\Akademik\MbkmController as MbkmAkademikController;
+use App\Http\Controllers\Akademik\RpsController;
+use App\Http\Controllers\Akademik\TracerStudyController as TracerStudyAkademikController;
 use App\Http\Controllers\Akademik\TugasAkhirController;
 use App\Http\Controllers\Akademik\YudisiumController;
+use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Dosen\BimbinganController;
+use App\Http\Controllers\Dosen\EdomHasilController;
 use App\Http\Controllers\Dosen\JadwalMengajarController;
+use App\Http\Controllers\Dosen\MbkmPersetujuanController;
 use App\Http\Controllers\Dosen\NilaiKelasController;
 use App\Http\Controllers\Dosen\PerwalianController;
 use App\Http\Controllers\Dosen\PresensiController;
 use App\Http\Controllers\Keuangan\TagihanController;
 use App\Http\Controllers\Keuangan\TarifController;
 use App\Http\Controllers\Mahasiswa\AbsensiController;
+use App\Http\Controllers\Mahasiswa\EdomController;
 use App\Http\Controllers\Mahasiswa\JadwalController;
 use App\Http\Controllers\Mahasiswa\KhsController;
 use App\Http\Controllers\Mahasiswa\KrsController;
+use App\Http\Controllers\Mahasiswa\MbkmController as MbkmSayaController;
 use App\Http\Controllers\Mahasiswa\SuratController;
 use App\Http\Controllers\Mahasiswa\TagihanSayaController;
+use App\Http\Controllers\Mahasiswa\TracerStudyController as TracerStudySayaController;
 use App\Http\Controllers\Mahasiswa\TugasAkhirSayaController;
 use App\Http\Controllers\Master\DosenController;
+use App\Http\Controllers\Master\EdomPertanyaanController;
 use App\Http\Controllers\Master\FakultasController;
 use App\Http\Controllers\Master\GedungController;
 use App\Http\Controllers\Master\KalenderAkademikController;
+use App\Http\Controllers\Master\PengumumanController;
 use App\Http\Controllers\Master\PeriodeController;
 use App\Http\Controllers\Master\ProgramStudiController;
 use App\Http\Controllers\Master\RuangController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Sistem\AuditController;
 use App\Http\Controllers\Sistem\FeederController;
 use App\Http\Controllers\Sistem\PenggunaController;
@@ -48,8 +64,21 @@ Route::get('/', function () {
 // Verifikasi keaslian surat — publik, tanpa login
 Route::get('/verifikasi/{kode}', [VerifikasiController::class, 'show'])->name('verifikasi');
 
+// SSO Google Workspace kampus
+Route::middleware('guest')->prefix('auth/google')->name('sso.google.')->group(function () {
+    Route::get('redirect', [SsoController::class, 'redirect'])->name('redirect');
+    Route::get('callback', [SsoController::class, 'callback'])->name('callback');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Notifikasi — semua pengguna
+    Route::prefix('notifikasi')->name('notifikasi.')->group(function () {
+        Route::get('/', [NotifikasiController::class, 'index'])->name('index');
+        Route::get('{id}/baca', [NotifikasiController::class, 'baca'])->name('baca');
+        Route::post('tandai-semua', [NotifikasiController::class, 'bacaSemua'])->name('baca-semua');
+    });
 
     // KRS — mahasiswa
     Route::middleware('permission:krs.isi')->prefix('krs')->name('krs.')->group(function () {
@@ -71,6 +100,13 @@ Route::middleware('auth')->group(function () {
         Route::get('surat', [SuratController::class, 'index'])->name('surat.index');
         Route::post('surat', [SuratController::class, 'store'])->name('surat.store');
         Route::get('surat/{dokumen}/cetak', [SuratController::class, 'cetak'])->name('surat.cetak');
+        Route::get('edom', [EdomController::class, 'index'])->name('edom.index');
+        Route::post('edom/{detail}', [EdomController::class, 'store'])->name('edom.store');
+        Route::get('mbkm', [MbkmSayaController::class, 'index'])->name('mbkm.index');
+        Route::post('mbkm', [MbkmSayaController::class, 'store'])->name('mbkm.store');
+        Route::delete('mbkm/{kegiatan}', [MbkmSayaController::class, 'batal'])->name('mbkm.batal');
+        Route::get('tracer-study', [TracerStudySayaController::class, 'index'])->name('tracer-study.index');
+        Route::post('tracer-study', [TracerStudySayaController::class, 'store'])->name('tracer-study.store');
     });
 
     // Proses surat/dokumen — BAAK
@@ -78,6 +114,8 @@ Route::middleware('auth')->group(function () {
         Route::get('dokumen', [DokumenController::class, 'index'])->name('dokumen.index');
         Route::patch('dokumen/{dokumen}/setujui', [DokumenController::class, 'setujui'])->name('dokumen.setujui');
         Route::patch('dokumen/{dokumen}/tolak', [DokumenController::class, 'tolak'])->name('dokumen.tolak');
+        Route::get('mbkm', [MbkmAkademikController::class, 'index'])->name('mbkm.index');
+        Route::post('mbkm/{kegiatan}/konversi', [MbkmAkademikController::class, 'konversi'])->name('mbkm.konversi');
     });
 
     // Bimbingan TA — dosen pembimbing
@@ -128,6 +166,22 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:nilai.input')
         ->get('jadwal-mengajar', [JadwalMengajarController::class, 'index'])->name('jadwal-mengajar.index');
 
+    // Hasil EDOM (anonim) — dosen
+    Route::middleware('permission:nilai.input')
+        ->get('edom-hasil', [EdomHasilController::class, 'index'])->name('edom-hasil.index');
+
+    // Bank pertanyaan EDOM — BAAK/admin
+    Route::middleware('permission:edom.kelola')->prefix('master')->name('master.')->group(function () {
+        Route::resource('edom-pertanyaan', EdomPertanyaanController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+    });
+
+    // Pengumuman — BAAK/admin
+    Route::middleware('permission:pengumuman.kelola')->prefix('master')->name('master.')->group(function () {
+        Route::resource('pengumuman', PengumumanController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+    });
+
     // Sistem — admin
     Route::middleware('permission:user.kelola')->group(function () {
         Route::resource('pengguna', PenggunaController::class)
@@ -158,6 +212,13 @@ Route::middleware('auth')->group(function () {
         Route::get('{krs}', [PerwalianController::class, 'show'])->name('show');
         Route::patch('{krs}/setujui', [PerwalianController::class, 'setujui'])->name('setujui');
         Route::patch('{krs}/revisi', [PerwalianController::class, 'revisi'])->name('revisi');
+    });
+
+    // Persetujuan MBKM — dosen PA
+    Route::middleware('permission:krs.setujui')->prefix('mbkm-persetujuan')->name('mbkm-persetujuan.')->group(function () {
+        Route::get('/', [MbkmPersetujuanController::class, 'index'])->name('index');
+        Route::patch('{kegiatan}/setujui', [MbkmPersetujuanController::class, 'setujui'])->name('setujui');
+        Route::patch('{kegiatan}/tolak', [MbkmPersetujuanController::class, 'tolak'])->name('tolak');
     });
 
     // Master data — hanya pemegang izin master.kelola (BAAK & admin)
@@ -195,6 +256,30 @@ Route::middleware('auth')->group(function () {
             ->name('mata-kuliah.prasyarat.tambah');
         Route::delete('mata-kuliah/{mata_kuliah}/prasyarat/{prasyarat}', [MataKuliahController::class, 'hapusPrasyarat'])
             ->name('mata-kuliah.prasyarat.hapus');
+
+        // OBE — CPL per kurikulum; CPMK, pemetaan CPL, dan RPS per mata kuliah
+        Route::resource('cpl', CplController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('mata-kuliah/{mata_kuliah}/obe', [CpmkController::class, 'index'])->name('mata-kuliah.obe');
+        Route::post('mata-kuliah/{mata_kuliah}/cpmk', [CpmkController::class, 'store'])->name('cpmk.store');
+        Route::put('mata-kuliah/{mata_kuliah}/cpmk/{cpmk}', [CpmkController::class, 'update'])->name('cpmk.update');
+        Route::delete('mata-kuliah/{mata_kuliah}/cpmk/{cpmk}', [CpmkController::class, 'destroy'])->name('cpmk.destroy');
+        Route::post('mata-kuliah/{mata_kuliah}/cpmk/{cpmk}/cpl', [CpmkController::class, 'attachCpl'])->name('cpmk.cpl.tambah');
+        Route::delete('mata-kuliah/{mata_kuliah}/cpmk/{cpmk}/cpl/{cpl}', [CpmkController::class, 'detachCpl'])->name('cpmk.cpl.hapus');
+        Route::post('mata-kuliah/{mata_kuliah}/rps', [RpsController::class, 'store'])->name('rps.store');
+        Route::put('mata-kuliah/{mata_kuliah}/rps/{rps}', [RpsController::class, 'update'])->name('rps.update');
+        Route::delete('mata-kuliah/{mata_kuliah}/rps/{rps}', [RpsController::class, 'destroy'])->name('rps.destroy');
+        Route::get('capaian', [CapaianController::class, 'index'])->name('capaian.index');
+    });
+
+    // Dokumen RPS — boleh dilihat kaprodi ATAU dosen pengampu MK-nya (dicek di controller, bukan permission tunggal)
+    Route::prefix('akademik')->name('akademik.')->group(function () {
+        Route::get('mata-kuliah/{mata_kuliah}/rps-cetak', [RpsController::class, 'cetak'])->name('mata-kuliah.rps-cetak');
+    });
+
+    // Dashboard monitoring kesiapan akreditasi — kaprodi/dekan/BAAK/pimpinan/operator PDDIKTI
+    Route::middleware('permission:laporan.akademik')->prefix('akademik')->name('akademik.')->group(function () {
+        Route::get('akreditasi', [AkreditasiController::class, 'index'])->name('akreditasi.index');
+        Route::get('tracer-study', [TracerStudyAkademikController::class, 'index'])->name('tracer-study.index');
     });
 
     // Penawaran kelas, plotting dosen, jadwal — kaprodi/BAAK

@@ -42,4 +42,9 @@ class ProgramStudi extends Model
     {
         return $this->hasMany(Dosen::class);
     }
+
+    public function kelasKuliah(): HasMany
+    {
+        return $this->hasMany(KelasKuliah::class);
+    }
 }

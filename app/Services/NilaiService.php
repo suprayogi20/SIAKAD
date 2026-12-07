@@ -47,7 +47,7 @@ class NilaiService
             foreach ($daftarKomponen as $urutan => $komponen) {
                 $kelas->komponenNilai()->updateOrCreate(
                     ['nama' => $komponen['nama']],
-                    ['bobot' => $komponen['bobot'], 'urutan' => $urutan + 1]
+                    ['bobot' => $komponen['bobot'], 'urutan' => $urutan + 1, 'cpmk_id' => $komponen['cpmk_id'] ?? null]
                 );
             }
         });

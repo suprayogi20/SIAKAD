@@ -9,9 +9,18 @@
         <a href="{{ route('presensi.index', $kelas) }}" class="btn-secondary">← Daftar Pertemuan</a>
     </x-page-header>
 
-    <div class="card" style="padding: 14px 20px; margin-bottom: 20px;">
-        <div style="font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8594A6; margin-bottom: 4px;">Materi (BAP)</div>
-        <div style="font-size: 13.5px; line-height: 1.6;">{{ $pertemuan->materi }}</div>
+    <div style="display: grid; grid-template-columns: {{ $rps ? '1fr 1fr' : '1fr' }}; gap: 16px; margin-bottom: 20px;">
+        @if ($rps)
+            <div class="card" style="padding: 14px 20px; background: #FCFBF7;">
+                <div style="font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8594A6; margin-bottom: 4px;">Rencana (RPS)</div>
+                <div style="font-size: 13.5px; line-height: 1.6;">{{ $rps->bahan_kajian }}</div>
+                @if ($rps->cpmk)<div style="font-size: 12px; color: #5B6B7E; margin-top: 6px;">CPMK: {{ $rps->cpmk->kode }} — {{ $rps->cpmk->deskripsi }}</div>@endif
+            </div>
+        @endif
+        <div class="card" style="padding: 14px 20px;">
+            <div style="font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8594A6; margin-bottom: 4px;">Realisasi (Materi BAP)</div>
+            <div style="font-size: 13.5px; line-height: 1.6;">{{ $pertemuan->materi }}</div>
+        </div>
     </div>
 
     <form method="post" action="{{ route('presensi.simpan', [$kelas, $pertemuan]) }}">

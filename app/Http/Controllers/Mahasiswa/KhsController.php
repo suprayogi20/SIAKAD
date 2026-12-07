@@ -3,14 +3,24 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Http\Controllers\Controller;
+use App\Services\EdomService;
 use Illuminate\Http\Request;
 
 class KhsController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, EdomService $edom)
     {
         $mahasiswa = $request->user()->mahasiswa;
         abort_unless($mahasiswa, 403, 'Akun ini tidak tertaut ke data mahasiswa.');
+
+        // EDOM wajib diisi untuk semua periode yang pernah diambil sebelum KHS bisa dilihat
+        $periodeBelumEdom = $mahasiswa->krs()->with('periode')->get()->pluck('periode')->unique('id')
+            ->filter(fn ($periode) => ! $edom->sudahLengkap($mahasiswa, $periode))
+            ->sortByDesc('kode')->values();
+
+        if ($periodeBelumEdom->isNotEmpty()) {
+            return view('khs.wajib-edom', ['periodeBelumEdom' => $periodeBelumEdom]);
+        }
 
         $semuaKrs = $mahasiswa->krs()
             ->with(['periode', 'detail' => fn ($q) => $q->where('status', 'aktif'),

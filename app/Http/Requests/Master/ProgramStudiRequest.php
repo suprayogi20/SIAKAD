@@ -19,6 +19,7 @@ class ProgramStudiRequest extends FormRequest
             'akreditasi' => ['nullable', 'string', 'max:30'],
             'akreditasi_berlaku_sampai' => ['nullable', 'date'],
             'gelar_lulusan' => ['nullable', 'string', 'max:50'],
+            'visi' => ['nullable', 'string', 'max:2000'],
             'is_aktif' => ['boolean'],
         ];
     }

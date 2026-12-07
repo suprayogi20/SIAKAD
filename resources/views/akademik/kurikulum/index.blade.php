@@ -7,6 +7,7 @@
 @section('content')
     <x-page-header kicker="Akademik · Kurikulum" title="Data" em="Kurikulum">
         <a href="{{ route('akademik.mata-kuliah.index') }}" class="btn-secondary">Mata Kuliah →</a>
+        <a href="{{ route('akademik.cpl.index') }}" class="btn-secondary">CPL →</a>
         <button class="btn-primary" data-form="#modal-form" data-judul="Tambah Kurikulum">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Tambah Kurikulum
         </button>
@@ -24,7 +25,7 @@
             </x-slot:filter>
         @endif
         <x-slot:head>
-            <th>Kode</th><th>Nama Kurikulum</th><th>Program Studi</th><th>Tahun Mulai</th><th>SKS Lulus</th><th>Mata Kuliah</th><th>Status</th><th class="th-kanan">Aksi</th>
+            <th>Kode</th><th>Nama Kurikulum</th><th>Program Studi</th><th>Tahun Mulai</th><th>SKS Lulus</th><th>Mata Kuliah</th><th>CPL</th><th>Status</th><th class="th-kanan">Aksi</th>
         </x-slot:head>
         @foreach ($kurikulum as $k)
             <tr>
@@ -34,6 +35,7 @@
                 <td class="mono">{{ $k->tahun_mulai }}</td>
                 <td class="mono">{{ $k->sks_lulus }}</td>
                 <td><a href="{{ route('akademik.mata-kuliah.index', ['kurikulum_id' => $k->id]) }}">{{ $k->mata_kuliah_count }} MK →</a></td>
+                <td><a href="{{ route('akademik.cpl.index', ['kurikulum_id' => $k->id]) }}">{{ $k->cpl_count }} CPL →</a></td>
                 <td><span class="pill {{ $k->is_aktif ? 'pill-ok' : 'pill-muted' }}">{{ $k->is_aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
                 <td class="td-kanan">
                     <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">

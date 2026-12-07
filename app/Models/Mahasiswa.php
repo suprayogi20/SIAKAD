@@ -73,4 +73,14 @@ class Mahasiswa extends Model
     {
         return $this->hasOne(Yudisium::class);
     }
+
+    public function mbkmKegiatan(): HasMany
+    {
+        return $this->hasMany(MbkmKegiatan::class);
+    }
+
+    public function tracerStudy(): HasMany
+    {
+        return $this->hasMany(TracerStudy::class);
+    }
 }
